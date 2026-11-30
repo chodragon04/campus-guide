@@ -1,12 +1,196 @@
 /* index.html 전용 스타일 */
 
-#today-class,
-#today-food {
-  margin-top: 24px;
+/* 날짜 + 인사 */
+#hero {
+  margin-bottom: 20px;
 }
 
-#today-class h2,
-#today-food h2 {
+#today {
+  color: var(--gray-text);
+}
+
+#content #greeting {
+  margin: 0;
+  font-size: 2em;
+}
+
+/* 바로가기 네 칸 */
+#quick-links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+#content .quick-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--gray-line);
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+#content .quick-link:hover {
+  border-color: var(--navy);
+  box-shadow: 0 4px 12px rgba(0, 32, 91, 0.12);
+  transform: translateY(-2px);
+  color: inherit;
+}
+
+.quick-icon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 4px;
+}
+
+.quick-link strong {
+  color: var(--navy);
+  font-size: 1.1em;
+}
+
+.quick-link span {
+  color: var(--gray-text);
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+/* 순서: 오늘 수업 카드 → 바로가기 → 학식 카드 */
+.home-card {
+  padding: 18px 20px;
+  border: 1px solid var(--gray-line);
+  border-top: 4px solid var(--navy);
+  border-radius: 12px;
+}
+
+.home-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   margin-bottom: 8px;
-  font-size: 1.2em;
+}
+
+.home-card-head h2 {
+  font-size: 1.25em;
+}
+
+.home-card-head a {
+  font-size: 0.9em;
+  text-decoration: none;
+}
+
+.home-hint {
+  margin-bottom: 6px;
+  color: var(--navy);
+  font-size: 0.95em;
+}
+
+.home-list {
+  list-style: none;
+}
+
+.home-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 8px;
+  border-top: 1px solid #eee;
+}
+
+.home-item:first-child {
+  border-top: none;
+}
+
+/* 지금·다음 수업 */
+.home-item.marked {
+  border-radius: 8px;
+  background-color: #f8eeee;
+}
+
+.home-item.done {
+  opacity: 0.5;
+}
+
+.home-time {
+  flex-shrink: 0;
+  width: 96px;
+  color: var(--navy);
+  font-size: 0.9em;
+}
+
+.home-body {
+  min-width: 0;
+}
+
+.home-body strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-meta {
+  color: var(--gray-text);
+  font-size: 0.9em;
+}
+
+.home-empty {
+  padding: 10px 0;
+  color: var(--gray-text);
+}
+
+.now-label {
+  padding: 0 7px;
+  border-radius: 9px;
+  background-color: var(--red);
+  color: #fff;
+  font-size: 0.75em;
+  line-height: 1.6;
+}
+
+.home-more {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.9em;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  #quick-links {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* 넓은 화면: 생활관 세 곳의 메뉴를 나란히 */
+@media (min-width: 761px) {
+  #food-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  #food-list .home-item {
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-top: none;
+    border-radius: 8px;
+    background-color: var(--gray-bg);
+  }
+
+  #food-list .home-empty {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  #content #greeting {
+    font-size: 1.6em;
+  }
+
+  .quick-link span {
+    display: none; /* 휴대폰에서는 아이콘과 이름만 */
+  }
 }

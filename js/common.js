@@ -23,6 +23,37 @@ function slotTime(slot) {
   return `${periodStart(slot.start)}~${periodEnd(slot.end)}`;
 }
 
+// 날짜 → "2026-12-01" (학식 데이터의 날짜 형식)
+function dateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function todayKey() {
+  return dateKey(new Date());
+}
+
+// ---------- 생활관 식사 시간 (학식·홈에서 사용) ----------
+
+// 학기 중 평일 식사 시간 (분 단위). 주말은 시간이 달라 표시하지 않는다
+const MEAL_HOURS = [
+  { name: "조식", start: 7 * 60 + 30, end: 8 * 60 + 50, text: "07:30~08:50" },
+  { name: "중식", start: 11 * 60 + 30, end: 13 * 60 + 30, text: "11:30~13:30" },
+  { name: "석식", start: 17 * 60 + 30, end: 18 * 60 + 40, text: "17:30~18:40" },
+];
+
+// 지금 먹고 있는 식사 또는 다음 식사: { meal, now: true/false } (평일만, 석식 뒤에는 null)
+function currentMeal() {
+  const now = new Date();
+  const day = now.getDay();
+  if (day === 0 || day === 6) return null;
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  for (let meal of MEAL_HOURS) {
+    if (minutes < meal.start) return { meal: meal, now: false };
+    if (minutes <= meal.end) return { meal: meal, now: true };
+  }
+  return null;
+}
+
 // 과목의 모든 수업 시간 → "화 9:00~13:00, 목 11:00~12:00"
 function courseTime(course) {
   if (!course.slots || course.slots.length === 0) return "시간 미정";

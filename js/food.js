@@ -37,26 +37,6 @@ function makeCard(cafeteria) {
 
 // ---------- 생활관 식당 ----------
 
-// 학기 중 평일 식사 시간 (분 단위). 주말은 시간이 달라 표시하지 않는다
-const MEAL_HOURS = [
-  { name: "조식", start: 7 * 60 + 30, end: 8 * 60 + 50, text: "07:30~08:50" },
-  { name: "중식", start: 11 * 60 + 30, end: 13 * 60 + 30, text: "11:30~13:30" },
-  { name: "석식", start: 17 * 60 + 30, end: 18 * 60 + 40, text: "17:30~18:40" },
-];
-
-// 지금 먹고 있는 식사 또는 다음 식사: { meal, now: true/false } (평일만, 석식 뒤에는 null)
-function currentMeal() {
-  const now = new Date();
-  const day = now.getDay();
-  if (day === 0 || day === 6) return null;
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  for (let meal of MEAL_HOURS) {
-    if (minutes < meal.start) return { meal: meal, now: false };
-    if (minutes <= meal.end) return { meal: meal, now: true };
-  }
-  return null;
-}
-
 function makeDormCard(cafeteria, date) {
   const card = makeCard(cafeteria);
   const day = cafeteria.days[date];
@@ -339,11 +319,6 @@ function makeWeeklyCard(cafeteria) {
 }
 
 // ---------- 데이터 불러오기 ----------
-
-function todayKey() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
 
 // 한줄평을 쓸 수 있는 곳이면 별점 요약을 먼저 받아 두고 식단을 그린다
 function loadReviewSummary() {

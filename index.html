@@ -24,15 +24,52 @@
   </header>
 
   <main id="content">
-    <h1>홈</h1>
-    <p id="today"></p>
-    <section id="today-class">
-      <h2>오늘 수업</h2>
-      <!-- 내 시간표(localStorage)에서 오늘 요일 수업을 불러와 표시 -->
+    <section id="hero">
+      <p id="today"></p>
+      <h1 id="greeting">오늘의 캠퍼스</h1>
     </section>
-    <section id="today-food">
-      <h2>오늘의 학식</h2>
-      <!-- food.json에서 오늘 메뉴를 불러와 표시 -->
+
+    <!-- 내 시간표(로그인했으면 계정, 아니면 이 브라우저)에서 오늘 수업 -->
+    <section id="today-class" class="home-card">
+      <div class="home-card-head">
+        <h2>오늘 수업</h2>
+        <a href="timetable.html">내 시간표 →</a>
+      </div>
+      <ul id="class-list" class="home-list"></ul>
+    </section>
+
+    <nav id="quick-links" aria-label="바로가기">
+      <a href="map.html" class="quick-link">
+        <svg viewBox="0 0 32 32" class="quick-icon" aria-hidden="true"><path d="M16 3.5c-5.2 0-9.4 4.1-9.4 9.2 0 6.9 9.4 15.8 9.4 15.8s9.4-8.9 9.4-15.8c0-5.1-4.2-9.2-9.4-9.2z" fill="#00205B"/><circle cx="16" cy="12.6" r="3.8" fill="#A4343A"/></svg>
+        <strong>캠퍼스 지도</strong>
+        <span>건물 45곳, 내 위치와 가까운 편의시설</span>
+      </a>
+      <a href="buildings.html" class="quick-link">
+        <svg viewBox="0 0 32 32" class="quick-icon" aria-hidden="true"><rect x="4" y="11" width="10" height="17" rx="2" fill="#00205B"/><rect x="16" y="5" width="12" height="23" rx="2" fill="#00205B"/><rect x="19" y="9" width="2.5" height="2.5" fill="#fff"/><rect x="23" y="9" width="2.5" height="2.5" fill="#fff"/><rect x="19" y="14" width="2.5" height="2.5" fill="#fff"/><rect x="23" y="14" width="2.5" height="2.5" fill="#fff"/><rect x="7" y="15" width="4" height="2.5" fill="#fff"/><rect x="20.5" y="21" width="3.5" height="7" fill="#A4343A"/></svg>
+        <strong>건물·시설</strong>
+        <span>건물·편의시설·부서 검색</span>
+      </a>
+      <a href="food.html" class="quick-link">
+        <svg viewBox="0 0 32 32" class="quick-icon" aria-hidden="true"><path d="M4 15h24c0 6.6-5.4 11-12 11S4 21.6 4 15z" fill="#00205B"/><path d="M11 11c0-2 2-2 2-4M16 11c0-2 2-2 2-4M21 11c0-2 2-2 2-4" fill="none" stroke="#A4343A" stroke-width="2" stroke-linecap="round"/></svg>
+        <strong>학식</strong>
+        <span>생활관 식단, 학생식당 메뉴판, 별점</span>
+      </a>
+      <a href="timetable.html" class="quick-link">
+        <svg viewBox="0 0 32 32" class="quick-icon" aria-hidden="true"><rect x="4" y="6" width="24" height="22" rx="3" fill="#00205B"/><rect x="4" y="6" width="24" height="6" rx="3" fill="#A4343A"/><rect x="8" y="16" width="5" height="4" rx="1" fill="#fff"/><rect x="15" y="16" width="5" height="4" rx="1" fill="#fff"/><rect x="8" y="22" width="5" height="3" rx="1" fill="#fff"/><path d="M10 4v4M22 4v4" stroke="#00205B" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <strong>내 시간표</strong>
+        <span>강좌 검색, 강의실 위치, 친구와 같은 수업</span>
+      </a>
+    </nav>
+
+    <!-- 학식 데이터에서 지금(또는 다음) 식사 -->
+    <section id="today-food" class="home-card">
+      <div class="home-card-head">
+        <h2 id="food-title">오늘의 학식</h2>
+        <a href="food.html">전체 식단 →</a>
+      </div>
+      <p id="food-time" class="home-hint"></p>
+      <ul id="food-list" class="home-list"></ul>
+      <a href="food.html#student" class="home-more">학생식당 메뉴판 보기 →</a>
     </section>
   </main>
 

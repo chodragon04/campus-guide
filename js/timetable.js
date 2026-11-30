@@ -264,7 +264,7 @@ function showSemesters(info) {
   info.semesters.forEach((s, index) => {
     const when = index < currentIndex ? "지난 학기" : index > currentIndex ? "다음 학기" : "이번 학기";
     const link = make("a", s.id === semester ? "semester-tab active" : "semester-tab");
-    link.appendChild(make("strong", "", s.id.replace("-", "년 ") + "학기"));
+    link.appendChild(make("strong", "", s.name.replace("학년도", "년")));
     link.appendChild(make("span", "", when));
     const query = new URLSearchParams({ semester: s.id });
     if (friendName) query.set("friend", friendName);

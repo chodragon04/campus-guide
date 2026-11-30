@@ -3,6 +3,8 @@
 // GitHub Actions(.github/workflows/crawl-courses.yml)가 주 1회 실행한다.
 //  - 현재 학기: 조회 화면의 maxYmst. 계절학기(끝자리 3·4)가 열려 있으면 직전 정규 학기를 현재 학기로 본다
 //  - 직전 학기: 지난 학기는 바뀌지 않으므로 파일이 없을 때만 한 번 받는다
+//  - 직전 계절학기: 직전 학기와 현재 학기 사이의 계절학기(예: 2026-1과 2026-2 사이의 2026 여름학기)도
+//    열렸으면 같이 넣는다. 이것도 지난 학기라 한 번만 받는다
 //  - 다음 학기: 매번 조회해 보고 강좌가 충분히(NEXT_MIN개 이상) 올라왔을 때만 목록에 넣는다
 //  - 셋 외의 오래된 학기 파일은 지운다
 //
@@ -106,11 +108,18 @@ function toCourse(row) {
 // 학교 코드 "20262" ↔ 우리 표기 "2026-2". 끝자리 1·2는 정규 학기, 3·4는 여름·겨울 계절학기
 const toId = (ymst) => `${ymst.slice(0, 4)}-${ymst.slice(4)}`;
 const toYmst = (id) => id.replace("-", "");
-const termName = (id) => `${id.slice(0, 4)}학년도 ${id.slice(5)}학기`;
+const TERM_NAMES = { 1: "1학기", 2: "2학기", 3: "여름학기", 4: "겨울학기" };
+const termName = (id) => `${id.slice(0, 4)}학년도 ${TERM_NAMES[id.slice(5)]}`;
 
 function previousRegular(id) {
   const year = Number(id.slice(0, 4));
   return id.endsWith("-2") ? `${year}-1` : `${year - 1}-2`;
+}
+
+// 정규 학기 바로 앞의 계절학기: 2학기 앞은 같은 해 여름(3), 1학기 앞은 전년도 겨울(4)
+function seasonBefore(id) {
+  const year = Number(id.slice(0, 4));
+  return id.endsWith("-2") ? `${year}-3` : `${year - 1}-4`;
 }
 
 function nextRegular(id) {
@@ -170,6 +179,7 @@ async function main() {
   const current = toId(found[1].slice(0, 4) + REGULAR_TERM[found[1][4]]);
   if (toYmst(current) !== found[1]) console.log(`조회 가능한 학기 ${toId(found[1])}는 계절학기라 ${current}를 현재 학기로 봄`);
   const previous = previousRegular(current);
+  const season = seasonBefore(current);
   const next = nextRegular(current);
 
   const semesters = [];
@@ -182,12 +192,26 @@ async function main() {
     semesters.push(save(previous, await fetchSemester(previous)));
   }
 
-  // 3) 현재 학기: 매번 새로 (수강 정정 등으로 바뀔 수 있음)
+  // 3) 직전 계절학기: 열렸던 경우만 (강좌가 없으면 넣지 않음), 받아 둔 파일이 있으면 그대로
+  if (fs.existsSync(`${DIR}/${season}.json`)) {
+    console.log(`${season}: 이미 있음 (지난 학기는 다시 받지 않음)`);
+    semesters.push(savedInfo(season));
+  } else {
+    try {
+      const seasonCourses = await fetchSemester(season);
+      if (seasonCourses.length > 0) semesters.push(save(season, seasonCourses));
+      else console.log(`${season}: 계절학기 강좌가 없어 넣지 않음`);
+    } catch (err) {
+      console.log(`${season}: 조회 실패라 넣지 않음 (${err.message})`);
+    }
+  }
+
+  // 4) 현재 학기: 매번 새로 (수강 정정 등으로 바뀔 수 있음)
   const currentCourses = await fetchSemester(current);
   if (currentCourses.length === 0) throw new Error(`${current} 강좌가 하나도 없음`);
   semesters.push(save(current, currentCourses));
 
-  // 4) 다음 학기: 강좌가 충분히 올라왔을 때만
+  // 5) 다음 학기: 강좌가 충분히 올라왔을 때만
   try {
     const nextCourses = await fetchSemester(next);
     if (nextCourses.length >= NEXT_MIN) semesters.push(save(next, nextCourses));
@@ -196,7 +220,7 @@ async function main() {
     console.log(`${next}: 조회 실패라 넣지 않음 (${err.message})`);
   }
 
-  // 5) 학기 목록 저장, 목록에 없는 오래된 학기 파일 지우기
+  // 6) 학기 목록 저장(시간 순서: 직전 학기 → 계절학기 → 현재 → 다음), 목록에 없는 오래된 학기 파일 지우기
   const keep = new Set(semesters.map((s) => `${s.id}.json`));
   for (let file of fs.readdirSync(DIR)) {
     if (!keep.has(file)) {

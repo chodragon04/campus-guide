@@ -102,7 +102,12 @@ async function main() {
   for (let script of ["/js/fsp/sz_fsp_json.js.jsp", "/js/stech/lang.js.jsp"]) await request(script);
   const found = pageHtml.match(/maxYmst\s*=\s*'(\d{5})'/);
   if (!found) throw new Error("조회 가능한 학기를 찾지 못함");
-  const ymst = found[1]; // "20262" → 2026년 2학기
+  // "20262" → 2026년 2학기. 끝자리 3은 여름 계절학기, 4는 겨울 계절학기다.
+  // 계절학기가 열리면 조회 가능한 학기가 계절학기로 바뀌는데(강좌 100개 정도), 그대로 받으면
+  // 정규 학기 강좌가 사라져 저장된 시간표가 비어 보이므로 직전 정규 학기를 계속 받는다.
+  const REGULAR_TERM = { 1: "1", 2: "2", 3: "1", 4: "2" };
+  const ymst = found[1].slice(0, 4) + REGULAR_TERM[found[1][4]];
+  if (ymst !== found[1]) console.log(`조회 가능한 학기 ${found[1]}는 계절학기라 ${ymst}를 받음`);
 
   // 2) 주간·야간 전체 강좌 조회
   const courses = [];

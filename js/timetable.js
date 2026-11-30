@@ -262,7 +262,10 @@ function showSemesters(info) {
   tabs.innerHTML = "";
   const currentIndex = info.semesters.findIndex((s) => s.id === info.current);
   info.semesters.forEach((s, index) => {
-    const when = index < currentIndex ? "지난 학기" : index > currentIndex ? "다음 학기" : "이번 학기";
+    const seasonal = s.id.endsWith("-3") || s.id.endsWith("-4"); // 여름·겨울 계절학기
+    let when = "이번 학기";
+    if (index < currentIndex) when = "지난 학기";
+    else if (index > currentIndex) when = seasonal ? "계절학기" : "다음 학기";
     const link = make("a", s.id === semester ? "semester-tab active" : "semester-tab");
     link.appendChild(make("strong", "", s.name.replace("학년도", "년")));
     link.appendChild(make("span", "", when));

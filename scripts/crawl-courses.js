@@ -5,6 +5,8 @@
 //  - 직전 학기: 지난 학기는 바뀌지 않으므로 파일이 없을 때만 한 번 받는다
 //  - 직전 계절학기: 직전 학기와 현재 학기 사이의 계절학기(예: 2026-1과 2026-2 사이의 2026 여름학기)도
 //    열렸으면 같이 넣는다. 이것도 지난 학기라 한 번만 받는다
+//  - 이번 계절학기: 현재 학기 바로 뒤의 계절학기(예: 2026-2 뒤의 2026 겨울학기)도 강좌가 올라왔으면 넣는다.
+//    진행 중이거나 곧 열릴 학기라 매번 다시 받는다
 //  - 다음 학기: 매번 조회해 보고 강좌가 충분히(NEXT_MIN개 이상) 올라왔을 때만 목록에 넣는다
 //  - 셋 외의 오래된 학기 파일은 지운다
 //
@@ -122,6 +124,11 @@ function seasonBefore(id) {
   return id.endsWith("-2") ? `${year}-3` : `${year - 1}-4`;
 }
 
+// 정규 학기 바로 뒤의 계절학기: 1학기 뒤는 여름(3), 2학기 뒤는 겨울(4)
+function seasonAfter(id) {
+  return `${id.slice(0, 4)}-${id.endsWith("-1") ? 3 : 4}`;
+}
+
 function nextRegular(id) {
   const year = Number(id.slice(0, 4));
   return id.endsWith("-1") ? `${year}-2` : `${year + 1}-1`;
@@ -180,6 +187,7 @@ async function main() {
   if (toYmst(current) !== found[1]) console.log(`조회 가능한 학기 ${toId(found[1])}는 계절학기라 ${current}를 현재 학기로 봄`);
   const previous = previousRegular(current);
   const season = seasonBefore(current);
+  const seasonNow = seasonAfter(current);
   const next = nextRegular(current);
 
   const semesters = [];
@@ -211,7 +219,16 @@ async function main() {
   if (currentCourses.length === 0) throw new Error(`${current} 강좌가 하나도 없음`);
   semesters.push(save(current, currentCourses));
 
-  // 5) 다음 학기: 강좌가 충분히 올라왔을 때만
+  // 5) 이번 계절학기: 강좌가 올라왔을 때만, 매번 새로
+  try {
+    const seasonNowCourses = await fetchSemester(seasonNow);
+    if (seasonNowCourses.length > 0) semesters.push(save(seasonNow, seasonNowCourses));
+    else console.log(`${seasonNow}: 계절학기 강좌가 아직 없어 넣지 않음`);
+  } catch (err) {
+    console.log(`${seasonNow}: 조회 실패라 넣지 않음 (${err.message})`);
+  }
+
+  // 6) 다음 학기: 강좌가 충분히 올라왔을 때만
   try {
     const nextCourses = await fetchSemester(next);
     if (nextCourses.length >= NEXT_MIN) semesters.push(save(next, nextCourses));
@@ -220,7 +237,7 @@ async function main() {
     console.log(`${next}: 조회 실패라 넣지 않음 (${err.message})`);
   }
 
-  // 6) 학기 목록 저장(시간 순서: 직전 학기 → 계절학기 → 현재 → 다음), 목록에 없는 오래된 학기 파일 지우기
+  // 7) 학기 목록 저장(시간 순서: 직전 학기 → 그 뒤 계절학기 → 현재 → 이번 계절학기 → 다음), 목록에 없는 오래된 학기 파일 지우기
   const keep = new Set(semesters.map((s) => `${s.id}.json`));
   for (let file of fs.readdirSync(DIR)) {
     if (!keep.has(file)) {

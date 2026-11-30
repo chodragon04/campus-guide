@@ -1,5 +1,6 @@
 // timetable.html: 내 시간표
-//  - data/courses.json(GitHub Actions가 수강신청시스템에서 수집)에서 과목을 검색해 담는다
+//  - 직전·현재·다음 학기 강좌(GitHub Actions가 수강신청시스템에서 수집)에서 과목을 검색해 담는다
+//  - 학기마다 시간표가 따로 있다. timetable.html?semester=2026-1 처럼 학기를 고르고, 안 적으면 현재 학기
 //  - 로그인하면 담은 과목을 서버(DB)에 저장해 어느 기기에서든 같은 시간표가 보이고,
 //    로그인하지 않으면 이 브라우저(localStorage)에 저장한다
 //  - timetable.html?friend=아이디 로 열면 친구의 시간표를 읽기 전용으로 보여 준다 (서로 친구일 때만)
@@ -19,7 +20,9 @@ let classmates = new Map(); // 강좌 ID → 함께 듣는 친구 아이디들 (
 let myCourses = [];
 let savedWhere = "local"; // "server"(로그인) 또는 "local"
 
-const friendName = new URLSearchParams(location.search).get("friend"); // 친구 시간표 보기일 때 친구 아이디
+const params = new URLSearchParams(location.search);
+const friendName = params.get("friend"); // 친구 시간표 보기일 때 친구 아이디
+let semester = null; // 보고 있는 학기 ("2026-2")
 let alsoMine = new Set(); // 친구 시간표 보기: 나도 듣는 강좌 ID
 
 // ---------- 저장 / 불러오기 ----------
@@ -27,10 +30,10 @@ let alsoMine = new Set(); // 친구 시간표 보기: 나도 듣는 강좌 ID
 // 담은 과목 저장: 로그인했으면 서버에 강좌 ID 목록을 보내고, 아니면 브라우저에 저장
 function saveCourses() {
   if (savedWhere === "local") {
-    saveLocalCourses(myCourses);
+    saveLocalCourses(semester, myCourses);
     return;
   }
-  sendJson("PUT", "api/timetable", { courseIds: myCourses.map((c) => c.id) }).then((result) => {
+  sendJson("PUT", "api/timetable", { semester: semester, courseIds: myCourses.map((c) => c.id) }).then((result) => {
     if (!result.ok) {
       showMessage(result.data.error || "시간표를 저장하지 못했습니다. 다시 시도해 주세요.");
       return;
@@ -89,7 +92,7 @@ let noServer = false; // API가 한 번 실패하면(서버 없음) 다음부터
 function searchLocally(keyword) {
   const load = allCourses.length > 0
     ? Promise.resolve()
-    : fetch("data/courses.json").then((res) => res.json()).then((data) => (allCourses = data.courses));
+    : fetch(`data/courses/${semester}.json`).then((res) => res.json()).then((data) => (allCourses = data.courses));
   return load.then(() => {
     const found = allCourses.filter((c) => c.name.toLowerCase().includes(keyword) || c.prof.toLowerCase().includes(keyword));
     const startsWith = (c) => Number(c.name.toLowerCase().startsWith(keyword));
@@ -101,7 +104,7 @@ function searchLocally(keyword) {
 // 서버 API로 검색: 서버가 검색해서 결과 30개만 보내 준다 (실패하면 브라우저에서 검색)
 function searchCourses(keyword) {
   if (noServer) return searchLocally(keyword);
-  return fetch(`api/courses?q=${encodeURIComponent(keyword)}&limit=${LIMIT}`)
+  return fetch(`api/courses?q=${encodeURIComponent(keyword)}&limit=${LIMIT}&semester=${encodeURIComponent(semester)}`)
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
@@ -241,23 +244,51 @@ function render() {
 // ---------- 시작 ----------
 
 render();
-if (friendName) startFriendView();
-else startMyView();
+
+// 학기 목록을 받아 볼 학기를 정한 뒤 시간표를 불러온다
+loadSemesters()
+  .then((info) => {
+    const wanted = params.get("semester");
+    semester = info.semesters.some((s) => s.id === wanted) ? wanted : info.current;
+    showSemesters(info);
+    if (friendName) startFriendView();
+    else startMyView();
+  })
+  .catch(() => showMessage("강좌 목록을 불러오지 못했습니다. 새로고침해 주세요."));
+
+// 학기 고르기 탭 (지난 학기 / 이번 학기 / 다음 학기)과 강좌 수 안내
+function showSemesters(info) {
+  const tabs = document.querySelector("#semester-tabs");
+  tabs.innerHTML = "";
+  const currentIndex = info.semesters.findIndex((s) => s.id === info.current);
+  info.semesters.forEach((s, index) => {
+    const when = index < currentIndex ? "지난 학기" : index > currentIndex ? "다음 학기" : "이번 학기";
+    const link = make("a", s.id === semester ? "semester-tab active" : "semester-tab");
+    link.appendChild(make("strong", "", s.id.replace("-", "년 ") + "학기"));
+    link.appendChild(make("span", "", when));
+    const query = new URLSearchParams({ semester: s.id });
+    if (friendName) query.set("friend", friendName);
+    link.href = `timetable.html?${query}`;
+    tabs.appendChild(link);
+  });
+  const shown = info.semesters.find((s) => s.id === semester);
+  document.querySelector("#semester").innerText = `${shown.name} 개설 강좌 ${shown.count}개 · 수강신청시스템 시간표 조회 기준`;
+}
 
 // 내 시간표 불러오기 (로그인했으면 서버에서)
 function startMyView() {
-  loadMyCourses()
+  loadMyCourses(semester)
     .then((result) => {
       savedWhere = result.where;
       myCourses = result.courses;
-      const local = loadLocalCourses();
+      const local = loadLocalCourses(semester);
 
       // 처음 로그인했을 때: 계정 시간표가 비어 있고 이 브라우저에 담아 둔 과목이 있으면 계정으로 옮긴다
       if (savedWhere === "server" && myCourses.length === 0 && local.length > 0) {
-        return sendJson("PUT", "api/timetable", { courseIds: local.map((c) => c.id) }).then((moved) => {
+        return sendJson("PUT", "api/timetable", { semester: semester, courseIds: local.map((c) => c.id) }).then((moved) => {
           if (!moved.ok) return;
           myCourses = moved.data.courses;
-          saveLocalCourses([]);
+          saveLocalCourses(semester, []);
           showMessage("이 브라우저에 담아 둔 과목을 계정 시간표로 옮겼습니다.");
         });
       }
@@ -302,10 +333,12 @@ function startFriendView() {
         location.replace("timetable.html"); // 내 아이디면 내 시간표로
         return;
       }
-      const friendRequest = fetch(`api/friends/${encodeURIComponent(friendName)}/timetable`).then((res) =>
+      const friendRequest = fetch(
+        `api/friends/${encodeURIComponent(friendName)}/timetable?semester=${encodeURIComponent(semester)}`
+      ).then((res) =>
         res.json().then((data) => ({ ok: res.ok, data: data }))
       );
-      const mine = loadMyCourses().catch(() => ({ courses: [] }));
+      const mine = loadMyCourses(semester).catch(() => ({ courses: [] }));
       return Promise.all([friendRequest, mine]).then(([friend, my]) => {
         if (!friend.ok) {
           return cannotView(friend.data.error || "친구 시간표를 불러오지 못했습니다.", { text: "친구 목록으로 →", href: "friends.html" });
@@ -327,7 +360,7 @@ function startFriendView() {
 
 // 같은 강좌를 담은 친구 (로그인했을 때만)
 function refreshClassmates() {
-  loadClassmates().then((map) => {
+  loadClassmates(semester).then((map) => {
     classmates = map;
     render();
   });
@@ -344,7 +377,7 @@ function showSaveInfo() {
       info.innerText = "지금은 이 브라우저에만 저장됩니다. ";
       if (me.accounts) {
         const login = make("a", "", "로그인하면 어느 기기에서든 볼 수 있어요 →");
-        login.href = "login.html?next=timetable.html";
+        login.href = `login.html?next=${encodeURIComponent(`timetable.html?semester=${semester}`)}`;
         info.appendChild(login);
       }
     }
@@ -356,14 +389,3 @@ loadBuildings().then((data) => {
   buildings = data;
   render();
 });
-
-// 학기·강좌 수 표시 (서버 API, 없으면 강좌 파일에서)
-fetchJson("api/courses/info", "data/courses.json")
-  .then((data) => {
-    const [year, term] = data.semester.split("-");
-    document.querySelector("#semester").innerText =
-      `${year}학년도 ${term}학기 개설 강좌 ${data.count}개 · 수강신청시스템 시간표 조회 기준`;
-  })
-  .catch(() => {
-    showMessage("강좌 목록을 불러오지 못했습니다.");
-  });

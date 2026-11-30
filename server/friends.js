@@ -2,13 +2,13 @@
 //  - friendships 컬렉션: { _id, pair, from, to, fromName, toName, status: "pending" | "accepted", createdAt, acceptedAt }
 //  - pair는 두 사람의 ID를 정렬해 이은 값이라, 누가 먼저 신청했든 두 사람 사이에는 하나만 생긴다
 //  - 친구 목록에는 나와 같은 강좌(과목+분반)를 알려 주고, 친구 이름을 누르면 친구의 시간표 전체를 볼 수 있다
-//    (친구가 아닌 사람의 시간표는 볼 수 없다)
+//    (친구가 아닌 사람의 시간표는 볼 수 없다). 시간표는 학기별이라 ?semester=로 고르고, 안 적으면 현재 학기
 //  - 닉네임은 바꿀 수 있으므로 저장해 두지 않고 목록을 줄 때마다 users에서 읽는다
 import crypto from "node:crypto";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { requireLogin } from "./auth.js";
-import { courseMap } from "./data.js";
+import { courseMap, resolveSemester } from "./data.js";
 
 const MAX_FRIENDS = 100;
 const MAX_PENDING = 50; // 보낸 신청을 쌓아 둘 수 있는 최대 개수
@@ -42,8 +42,8 @@ export function friendsRouter(db) {
     return sent.concat(received);
   }
 
-  async function myCourseIds(userId) {
-    const doc = await db.timetables.findOne({ userId: userId });
+  async function myCourseIds(userId, semester) {
+    const doc = await db.timetables.findOne({ userId: userId, semester: semester });
     return doc ? doc.courseIds : [];
   }
 
@@ -51,8 +51,10 @@ export function friendsRouter(db) {
   router.get("/", async (req, res, next) => {
     try {
       const me = req.session.userId;
+      const semester = resolveSemester(req.query.semester);
+      if (!semester) return res.status(400).json({ error: "없는 학기입니다." });
       const links = await myLinks(me);
-      const mine = new Set(await myCourseIds(me));
+      const mine = new Set(await myCourseIds(me, semester));
 
       const friends = [];
       const incoming = [];
@@ -65,7 +67,7 @@ export function friendsRouter(db) {
         const nickname = (other && other.nickname) || "";
 
         if (link.status === "accepted") {
-          const theirs = await myCourseIds(otherId);
+          const theirs = await myCourseIds(otherId, semester);
           friends.push({
             username: otherName,
             nickname: nickname,
@@ -79,7 +81,7 @@ export function friendsRouter(db) {
         }
       }
       friends.sort((a, b) => (a.nickname || a.username).localeCompare(b.nickname || b.username, "ko"));
-      res.json({ friends: friends, incoming: incoming, outgoing: outgoing });
+      res.json({ semester: semester, friends: friends, incoming: incoming, outgoing: outgoing });
     } catch (err) {
       next(err);
     }
@@ -91,11 +93,14 @@ export function friendsRouter(db) {
       const target = await db.users.findOne({ username: String(req.params.username).toLowerCase() });
       const link = target ? await db.friendships.findOne({ pair: pairOf(req.session.userId, target._id) }) : null;
       if (!link || link.status !== "accepted") return res.status(404).json({ error: "친구의 시간표만 볼 수 있습니다." });
+      const semester = resolveSemester(req.query.semester);
+      if (!semester) return res.status(400).json({ error: "없는 학기입니다." });
 
-      const doc = await db.timetables.findOne({ userId: target._id });
-      const map = courseMap();
+      const doc = await db.timetables.findOne({ userId: target._id, semester: semester });
+      const map = courseMap(semester);
       const courses = (doc ? doc.courseIds : []).map((id) => map.get(id)).filter(Boolean);
       res.json({
+        semester: semester,
         friend: { username: target.username, nickname: target.nickname || "" },
         courses: courses,
         updatedAt: doc ? doc.updatedAt : null,

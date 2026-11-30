@@ -1,5 +1,10 @@
-// 개설 강좌 크롤러: 수강신청시스템의 시간표 조회(로그인 불필요)에서 이번 학기 강좌 목록을 받아
-// data/courses.json으로 저장한다. GitHub Actions(.github/workflows/crawl-courses.yml)가 주 1회 실행한다.
+// 개설 강좌 크롤러: 수강신청시스템의 시간표 조회(로그인 불필요)에서 직전·현재·다음 학기 강좌 목록을 받아
+// data/courses/<학기>.json(예: data/courses/2026-2.json)과 학기 목록 data/semesters.json으로 저장한다.
+// GitHub Actions(.github/workflows/crawl-courses.yml)가 주 1회 실행한다.
+//  - 현재 학기: 조회 화면의 maxYmst. 계절학기(끝자리 3·4)가 열려 있으면 직전 정규 학기를 현재 학기로 본다
+//  - 직전 학기: 지난 학기는 바뀌지 않으므로 파일이 없을 때만 한 번 받는다
+//  - 다음 학기: 매번 조회해 보고 강좌가 충분히(NEXT_MIN개 이상) 올라왔을 때만 목록에 넣는다
+//  - 셋 외의 오래된 학기 파일은 지운다
 //
 // 시간표 조회 화면(https://for-s.seoultech.ac.kr/html/pub/schedule.jsp)은 표를 그릴 때
 // /JSONMain 주소에 JSON으로 조회 조건을 보내고 JSON으로 강좌 목록을 받는다. 같은 요청을 보낸다.
@@ -9,7 +14,9 @@ import fs from "node:fs";
 
 const HOST = "https://for-s.seoultech.ac.kr";
 const PAGE = "/html/pub/schedule.jsp";
-const OUTPUT = "data/courses.json";
+const DIR = "data/courses";
+const INDEX = "data/semesters.json";
+const NEXT_MIN = 200; // 다음 학기는 개설 초기에 강좌가 몇 개만 보이므로(예: 2027-1에 1개) 이만큼 올라와야 넣는다
 const DAY_NIGHT = { "00500001": "주간", "00500002": "야간" };
 
 // ---------- 세션 쿠키를 유지하며 요청 ----------
@@ -94,22 +101,25 @@ function toCourse(row) {
   };
 }
 
-// ---------- 실행 ----------
+// ---------- 학기 ----------
 
-async function main() {
-  // 1) 조회 화면 열기: 세션 쿠키 받기 + 현재 조회 가능한 학기(maxYmst) 읽기
-  const pageHtml = await (await request(PAGE)).text();
-  for (let script of ["/js/fsp/sz_fsp_json.js.jsp", "/js/stech/lang.js.jsp"]) await request(script);
-  const found = pageHtml.match(/maxYmst\s*=\s*'(\d{5})'/);
-  if (!found) throw new Error("조회 가능한 학기를 찾지 못함");
-  // "20262" → 2026년 2학기. 끝자리 3은 여름 계절학기, 4는 겨울 계절학기다.
-  // 계절학기가 열리면 조회 가능한 학기가 계절학기로 바뀌는데(강좌 100개 정도), 그대로 받으면
-  // 정규 학기 강좌가 사라져 저장된 시간표가 비어 보이므로 직전 정규 학기를 계속 받는다.
-  const REGULAR_TERM = { 1: "1", 2: "2", 3: "1", 4: "2" };
-  const ymst = found[1].slice(0, 4) + REGULAR_TERM[found[1][4]];
-  if (ymst !== found[1]) console.log(`조회 가능한 학기 ${found[1]}는 계절학기라 ${ymst}를 받음`);
+// 학교 코드 "20262" ↔ 우리 표기 "2026-2". 끝자리 1·2는 정규 학기, 3·4는 여름·겨울 계절학기
+const toId = (ymst) => `${ymst.slice(0, 4)}-${ymst.slice(4)}`;
+const toYmst = (id) => id.replace("-", "");
+const termName = (id) => `${id.slice(0, 4)}학년도 ${id.slice(5)}학기`;
 
-  // 2) 주간·야간 전체 강좌 조회
+function previousRegular(id) {
+  const year = Number(id.slice(0, 4));
+  return id.endsWith("-2") ? `${year}-1` : `${year - 1}-2`;
+}
+
+function nextRegular(id) {
+  const year = Number(id.slice(0, 4));
+  return id.endsWith("-1") ? `${year}-2` : `${year + 1}-1`;
+}
+
+// 한 학기의 주간·야간 전체 강좌
+async function fetchSemester(id) {
   const courses = [];
   for (let code in DAY_NIGHT) {
     const res = await request("/JSONMain", {
@@ -118,7 +128,7 @@ async function main() {
       body: JSON.stringify({
         fsp_action: "GridAction",
         fsp_cmd: "getScheduleGridData",
-        SP_YMST: ymst,
+        SP_YMST: toYmst(id),
         LESS_CD: "", // 전체 학과
         DN_DIV: code,
         SUBJ_NM: "",
@@ -127,21 +137,75 @@ async function main() {
       }),
     });
     const data = await res.json();
-    if (String(data.ErrorCode) !== "0") throw new Error(`${DAY_NIGHT[code]} 조회 실패: ${data.ErrorMsg}`);
+    if (String(data.ErrorCode) !== "0") throw new Error(`${id} ${DAY_NIGHT[code]} 조회 실패: ${data.ErrorMsg}`);
     for (let row of data.rows || []) courses.push(toCourse(row));
-    console.log(`${DAY_NIGHT[code]}: ${(data.rows || []).length}개`);
   }
-  if (courses.length === 0) throw new Error("강좌가 하나도 없음");
-
   courses.sort((a, b) => a.name.localeCompare(b.name, "ko"));
-  const result = {
-    updatedAt: new Date().toISOString(),
-    semester: `${ymst.slice(0, 4)}-${ymst.slice(4)}`, // "2026-2"
-    count: courses.length,
-    courses: courses,
-  };
-  fs.writeFileSync(OUTPUT, JSON.stringify(result) + "\n"); // 파일이 커서 줄바꿈 없이 저장
-  console.log(`${OUTPUT} 저장 완료 (${courses.length}개)`);
+  return courses;
+}
+
+function save(id, courses) {
+  const result = { updatedAt: new Date().toISOString(), semester: id, count: courses.length, courses: courses };
+  fs.writeFileSync(`${DIR}/${id}.json`, JSON.stringify(result) + "\n"); // 파일이 커서 줄바꿈 없이 저장
+  console.log(`${DIR}/${id}.json 저장 (${courses.length}개)`);
+  return { id: id, name: termName(id), count: courses.length, updatedAt: result.updatedAt };
+}
+
+function savedInfo(id) {
+  const data = JSON.parse(fs.readFileSync(`${DIR}/${id}.json`, "utf-8"));
+  return { id: id, name: termName(id), count: data.count, updatedAt: data.updatedAt };
+}
+
+// ---------- 실행 ----------
+
+async function main() {
+  fs.mkdirSync(DIR, { recursive: true });
+
+  // 1) 조회 화면 열기: 세션 쿠키 받기 + 현재 조회 가능한 학기(maxYmst) 읽기
+  const pageHtml = await (await request(PAGE)).text();
+  for (let script of ["/js/fsp/sz_fsp_json.js.jsp", "/js/stech/lang.js.jsp"]) await request(script);
+  const found = pageHtml.match(/maxYmst\s*=\s*'(\d{5})'/);
+  if (!found) throw new Error("조회 가능한 학기를 찾지 못함");
+  const REGULAR_TERM = { 1: "1", 2: "2", 3: "1", 4: "2" }; // 계절학기면 직전 정규 학기
+  const current = toId(found[1].slice(0, 4) + REGULAR_TERM[found[1][4]]);
+  if (toYmst(current) !== found[1]) console.log(`조회 가능한 학기 ${toId(found[1])}는 계절학기라 ${current}를 현재 학기로 봄`);
+  const previous = previousRegular(current);
+  const next = nextRegular(current);
+
+  const semesters = [];
+
+  // 2) 직전 학기: 이미 받아 둔 파일이 있으면 그대로
+  if (fs.existsSync(`${DIR}/${previous}.json`)) {
+    console.log(`${previous}: 이미 있음 (지난 학기는 다시 받지 않음)`);
+    semesters.push(savedInfo(previous));
+  } else {
+    semesters.push(save(previous, await fetchSemester(previous)));
+  }
+
+  // 3) 현재 학기: 매번 새로 (수강 정정 등으로 바뀔 수 있음)
+  const currentCourses = await fetchSemester(current);
+  if (currentCourses.length === 0) throw new Error(`${current} 강좌가 하나도 없음`);
+  semesters.push(save(current, currentCourses));
+
+  // 4) 다음 학기: 강좌가 충분히 올라왔을 때만
+  try {
+    const nextCourses = await fetchSemester(next);
+    if (nextCourses.length >= NEXT_MIN) semesters.push(save(next, nextCourses));
+    else console.log(`${next}: 강좌 ${nextCourses.length}개라 아직 넣지 않음`);
+  } catch (err) {
+    console.log(`${next}: 조회 실패라 넣지 않음 (${err.message})`);
+  }
+
+  // 5) 학기 목록 저장, 목록에 없는 오래된 학기 파일 지우기
+  const keep = new Set(semesters.map((s) => `${s.id}.json`));
+  for (let file of fs.readdirSync(DIR)) {
+    if (!keep.has(file)) {
+      fs.unlinkSync(`${DIR}/${file}`);
+      console.log(`${DIR}/${file} 삭제 (보관 범위 밖)`);
+    }
+  }
+  fs.writeFileSync(INDEX, JSON.stringify({ updatedAt: new Date().toISOString(), current: current, semesters: semesters }, null, 2) + "\n");
+  console.log(`${INDEX} 저장: ${semesters.map((s) => s.id).join(", ")} (현재 ${current})`);
 }
 
 main().catch((err) => {

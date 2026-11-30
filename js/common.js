@@ -257,35 +257,63 @@ function refreshAuthMenu() {
 }
 
 // 내 시간표: 로그인했으면 서버(DB)에, 아니면 이 브라우저(localStorage)에 저장
-const LOCAL_TIMETABLE_KEY = "campus-guide-timetable";
+// ---------- 학기와 내 시간표 ----------
+// 강좌는 직전·현재·다음 학기를 모아 두고(data/semesters.json), 시간표도 학기마다 따로 저장한다
 
-function loadLocalCourses() {
+let semestersPromise = null;
+
+// { current: "2026-2", semesters: [{ id, name, count, updatedAt }, ...] }
+function loadSemesters() {
+  if (!semestersPromise) semestersPromise = fetchJson("api/courses/info", "data/semesters.json");
+  return semestersPromise;
+}
+
+// 학기를 안 정했으면 현재 학기
+function resolveSemester(semester) {
+  return semester ? Promise.resolve(semester) : loadSemesters().then((info) => info.current);
+}
+
+// 로그인하지 않았을 때 쓰는 브라우저 저장소. 학기마다 키가 다르다 ("campus-guide-timetable:2026-2")
+const LOCAL_TIMETABLE_KEY = "campus-guide-timetable";
+const OLD_SEMESTER = "2026-2"; // 학기별 저장 전에는 키가 하나였고, 그때 담은 과목은 모두 2026-2학기 것
+
+function localKey(semester) {
+  return `${LOCAL_TIMETABLE_KEY}:${semester}`;
+}
+
+function loadLocalCourses(semester) {
   try {
-    return JSON.parse(localStorage.getItem(LOCAL_TIMETABLE_KEY)) || [];
+    // 예전 키에 담아 둔 과목은 2026-2학기 키로 옮긴다
+    const old = localStorage.getItem(LOCAL_TIMETABLE_KEY);
+    if (old !== null) {
+      if (localStorage.getItem(localKey(OLD_SEMESTER)) === null) localStorage.setItem(localKey(OLD_SEMESTER), old);
+      localStorage.removeItem(LOCAL_TIMETABLE_KEY);
+    }
+    return JSON.parse(localStorage.getItem(localKey(semester))) || [];
   } catch {
     return [];
   }
 }
 
-function saveLocalCourses(courses) {
+function saveLocalCourses(semester, courses) {
   try {
-    if (courses.length === 0) localStorage.removeItem(LOCAL_TIMETABLE_KEY);
-    else localStorage.setItem(LOCAL_TIMETABLE_KEY, JSON.stringify(courses));
+    if (courses.length === 0) localStorage.removeItem(localKey(semester));
+    else localStorage.setItem(localKey(semester), JSON.stringify(courses));
   } catch {
     // 저장소를 쓸 수 없는 브라우저(일부 시크릿 창)는 이번 방문 동안만 유지
   }
 }
 
-// { courses, where: "server" | "local" }
-function loadMyCourses() {
-  return getMe().then((me) => {
-    if (!me.user) return { courses: loadLocalCourses(), where: "local" };
-    return fetch("api/timetable")
+// 한 학기의 내 시간표: { semester, courses, where: "server" | "local" } (학기를 안 적으면 현재 학기)
+function loadMyCourses(semester) {
+  return Promise.all([resolveSemester(semester), getMe()]).then(([sem, me]) => {
+    if (!me.user) return { semester: sem, courses: loadLocalCourses(sem), where: "local" };
+    return fetch(`api/timetable?semester=${encodeURIComponent(sem)}`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then((data) => ({ courses: data.courses, where: "server" }));
+      .then((data) => ({ semester: sem, courses: data.courses, where: "server" }));
   });
 }
 
@@ -294,12 +322,12 @@ function displayName(person) {
   return person.nickname || person.username;
 }
 
-// 함께 듣는 친구: 강좌 ID → 그 강좌를 같이 듣는 친구 아이디 목록 (로그인하지 않았으면 빈 Map)
-function loadClassmates() {
-  return getMe().then((me) => {
+// 함께 듣는 친구: 강좌 ID → 그 강좌를 같이 듣는 친구 이름 목록 (로그인하지 않았으면 빈 Map, 학기를 안 적으면 현재 학기)
+function loadClassmates(semester) {
+  return Promise.all([resolveSemester(semester), getMe()]).then(([sem, me]) => {
     const classmates = new Map();
     if (!me.user) return classmates;
-    return fetch("api/friends")
+    return fetch(`api/friends?semester=${encodeURIComponent(sem)}`)
       .then((res) => (res.ok ? res.json() : { friends: [] }))
       .then((data) => {
         for (let friend of data.friends) {

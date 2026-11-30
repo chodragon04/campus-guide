@@ -9,14 +9,17 @@ export async function connectDb(uri) {
   const db = {
     client: client,
     users: database.collection("users"), // { _id, username, passwordHash, createdAt }
-    timetables: database.collection("timetables"), // { userId, courseIds, updatedAt }
+    timetables: database.collection("timetables"), // { userId, semester, courseIds, updatedAt }
     reviews: database.collection("reviews"), // { target, userId, rating, text, createdAt, updatedAt }
     friendships: database.collection("friendships"), // { pair, from, to, status, ... }
   };
 
-  // 같은 아이디로 두 번 가입하거나, 한 사람의 시간표가 두 개 생기지 않도록
+  // 같은 아이디로 두 번 가입하지 않도록
   await db.users.createIndex({ username: 1 }, { unique: true });
-  await db.timetables.createIndex({ userId: 1 }, { unique: true });
+  // 시간표는 학기마다 하나. 학기별 저장 전(2026-12)에 만든 시간표는 모두 2026-2학기 것이라 학기를 붙여 준다
+  await db.timetables.updateMany({ semester: { $exists: false } }, { $set: { semester: "2026-2" } });
+  await db.timetables.dropIndex("userId_1").catch(() => {}); // 예전 "한 사람에 시간표 하나" 인덱스
+  await db.timetables.createIndex({ userId: 1, semester: 1 }, { unique: true });
   // 두 사람 사이의 친구 관계(신청 포함)는 하나만, 보낸·받은 신청을 빨리 찾도록
   await db.friendships.createIndex({ pair: 1 }, { unique: true });
   await db.friendships.createIndex({ from: 1 });

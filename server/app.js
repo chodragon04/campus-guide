@@ -6,7 +6,7 @@ import path from "node:path";
 import express from "express";
 import session from "express-session";
 import MongoStore from "connect-mongo";
-import { ROOT, readData } from "./data.js";
+import { ROOT, readData, semesterIndex, resolveSemester, courseData } from "./data.js";
 import { authRouter, checkSession } from "./auth.js";
 import { timetableRouter } from "./timetable.js";
 import { friendsRouter } from "./friends.js";
@@ -65,13 +65,15 @@ export function createApp({ db = null, sessionSecret, sessionStore } = {}) {
 
   // ---------- 데이터 API ----------
 
-  // 강좌 검색: /api/courses?q=웹프로그래밍&limit=30
+  // 강좌 검색: /api/courses?q=웹프로그래밍&limit=30&semester=2026-2 (학기를 안 적으면 현재 학기)
   // 과목명·교수명에 검색어가 들어간 강좌를 찾고, 검색어로 시작하는 과목을 앞에 둔다
   app.get("/api/courses", (req, res) => {
     const keyword = String(req.query.q || "").trim().toLowerCase();
     // 음수(limit=-1)면 slice가 거의 전부를 보내므로 1~100으로 제한
     const limit = Math.max(1, Math.min(Number(req.query.limit) || 30, 100));
-    const data = readData("courses.json");
+    const semester = resolveSemester(req.query.semester);
+    if (!semester) return res.status(400).json({ error: "없는 학기입니다." });
+    const data = courseData(semester);
 
     if (keyword.length < 2) {
       return res.status(400).json({ error: "검색어는 2글자 이상 입력하세요." });
@@ -90,10 +92,9 @@ export function createApp({ db = null, sessionSecret, sessionStore } = {}) {
     });
   });
 
-  // 강좌 목록 정보(학기, 전체 강좌 수): /api/courses/info
+  // 학기 목록(직전·현재·다음)과 현재 학기: /api/courses/info (data/semesters.json과 같은 내용)
   app.get("/api/courses/info", (req, res) => {
-    const data = readData("courses.json");
-    res.json({ semester: data.semester, count: data.count, updatedAt: data.updatedAt });
+    res.json(semesterIndex());
   });
 
   // 학식: /api/food (이번 주 전체) 또는 /api/food?date=2026-11-11 (그날 식단만)

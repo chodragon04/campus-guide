@@ -102,14 +102,20 @@ for (let type of ["wheel", "mousedown", "touchstart", "dblclick"]) {
   infoBox.addEventListener(type, (event) => event.stopPropagation());
 }
 
+infoBox.setAttribute("role", "dialog");
+infoBox.tabIndex = -1;
+
 let infoOverlay = null;
 let infoBuilding = null; // 지금 정보 창을 띄운 건물
+let infoOpener = null; // 정보 창을 연 핀(또는 가까운 편의시설 목록의 버튼)
 
 function openBuilding(building) {
   if (!map) {
     openModal(building);
     return;
   }
+  infoOpener = document.activeElement;
+  infoBox.setAttribute("aria-label", `${building.no}번 ${building.name} 정보`);
   infoBody.innerHTML = "";
   infoBody.appendChild(makeBuildingContent(building));
   infoBody.scrollTop = 0;
@@ -121,13 +127,20 @@ function openBuilding(building) {
   infoOverlay.setMap(map);
   infoBuilding = building;
   highlightPin(building);
-  requestAnimationFrame(() => showWholeInfo(position)); // 정보 창이 화면에 그려진 뒤 높이를 잰다
+  // 정보 창이 화면에 그려진 뒤 높이를 재서 지도를 옮기고, 포커스를 정보 창으로 (키보드로도 바로 읽고 닫을 수 있게)
+  requestAnimationFrame(() => {
+    showWholeInfo(position);
+    infoBox.focus({ preventScroll: true });
+  });
 }
 
 function closeInfo() {
+  const hadFocus = infoBox.contains(document.activeElement); // 정보 창 안에 있던 포커스만 돌려준다
   if (infoOverlay) infoOverlay.setMap(null);
   infoBuilding = null;
   highlightPin(null);
+  if (hadFocus && infoOpener && infoOpener.isConnected) infoOpener.focus();
+  infoOpener = null;
 }
 
 // 정보 창이 지도 위쪽에 잘리지 않도록, 건물이 지도 아래쪽(정보 창 높이만큼 내려간 곳)에 오게 지도를 옮긴다
@@ -146,15 +159,30 @@ function showWholeInfo(position) {
 }
 
 // 지도를 불러오지 못했을 때만 쓰는 모달
+const modalContents = document.querySelector("#modal-contents");
+modalContents.setAttribute("role", "dialog");
+modalContents.setAttribute("aria-modal", "true");
+let modalOpener = null;
+
 function openModal(building) {
+  modalOpener = document.activeElement;
+  modalContents.setAttribute("aria-label", `${building.no}번 ${building.name} 정보`);
   modalBody.innerHTML = "";
   modalBody.appendChild(makeBuildingContent(building));
   modalBox.classList.add("active");
+  document.querySelector("#close").focus();
 }
 
 function closeModal() {
+  if (!modalBox.classList.contains("active")) return;
   modalBox.classList.remove("active");
+  if (modalOpener && modalOpener.isConnected) modalOpener.focus();
+  modalOpener = null;
 }
+
+document.addEventListener("keydown", (event) => {
+  if (modalBox.classList.contains("active")) keepFocusInside(modalContents, event);
+});
 
 document.querySelector("#close").addEventListener("click", closeModal);
 // 어두운 바깥 부분을 눌러도 닫기

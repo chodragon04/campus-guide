@@ -210,6 +210,12 @@
   cursor: default;
 }
 
+.map-info:focus,
+.map-info:focus-visible {
+  outline: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); /* 창 자체에는 포커스 링을 그리지 않음 */
+}
+
 .map-info::after {
   content: "";
   position: absolute;

@@ -70,6 +70,37 @@ function setStatus(el, text, type) {
   if (text) el.classList.add(`is-${type || "info"}`);
 }
 
+// ---------- 대화상자 (한줄평 창, 지도 정보 창) ----------
+// 열 때 포커스를 창으로 옮기고, 닫으면 창을 연 버튼으로 돌려준다.
+// 다른 화면을 가리는 창(aria-modal)은 Tab이 창 안에서만 돌게 한다
+
+// 창 안에서 Tab으로 갈 수 있는 것들
+function focusableIn(container) {
+  return [...container.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), textarea, select, summary")].filter(
+    (el) => el.getClientRects().length > 0
+  );
+}
+
+// Tab·Shift+Tab이 창 밖으로 나가려 하면 반대쪽 끝으로 보낸다
+function keepFocusInside(container, event) {
+  if (event.key !== "Tab") return;
+  const items = focusableIn(container);
+  if (items.length === 0) {
+    event.preventDefault();
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || active === container || !container.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !container.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 // 필터·탭 버튼의 선택 상태: 화면(active 클래스)과 화면 읽기 프로그램(aria-pressed)에 같이 표시
 function setPressed(button, on) {
   button.classList.toggle("active", on);

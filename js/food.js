@@ -178,32 +178,48 @@ function refreshChips() {
 }
 
 // 한줄평 창 (food.html 맨 아래에 한 번만 만든다)
+// 화면 전체를 가리는 대화상자: 열면 포커스가 창으로, Tab은 창 안에서만, 닫으면 누른 별점 버튼으로 돌아간다
 const reviewModal = make("div", "review-modal");
 const reviewPanel = make("section", "review-panel");
+reviewPanel.setAttribute("role", "dialog");
+reviewPanel.setAttribute("aria-modal", "true");
+reviewPanel.setAttribute("aria-labelledby", "review-title");
+reviewPanel.tabIndex = -1;
 reviewModal.appendChild(reviewPanel);
 document.body.appendChild(reviewModal);
+let reviewOpener = null; // 창을 연 버튼
 
 function closeReviews() {
+  if (!reviewModal.classList.contains("active")) return;
   reviewModal.classList.remove("active");
+  if (reviewOpener && reviewOpener.isConnected) reviewOpener.focus();
+  reviewOpener = null;
 }
 reviewModal.addEventListener("click", (event) => {
   if (event.target === reviewModal) closeReviews();
 });
 document.addEventListener("keydown", (event) => {
+  if (!reviewModal.classList.contains("active")) return;
   if (event.key === "Escape") closeReviews();
+  else keepFocusInside(reviewPanel, event);
 });
 
 function openReviews(target, title) {
+  // 저장 뒤 다시 그릴 때는 처음 연 버튼을 그대로 기억
+  if (!reviewModal.classList.contains("active")) reviewOpener = document.activeElement;
   reviewPanel.innerHTML = "";
   const close = make("button", "review-close", "×");
   close.type = "button";
   close.setAttribute("aria-label", "닫기");
   close.addEventListener("click", closeReviews);
   reviewPanel.appendChild(close);
-  reviewPanel.appendChild(make("h3", "", title));
+  const heading = make("h3", "", title);
+  heading.id = "review-title";
+  reviewPanel.appendChild(heading);
   const body = make("div", "", "불러오는 중…");
   reviewPanel.appendChild(body);
   reviewModal.classList.add("active");
+  reviewPanel.focus(); // 화면 읽기 프로그램이 창 제목부터 읽음
 
   Promise.all([fetch(`api/reviews?target=${encodeURIComponent(target)}`).then((res) => res.json()), getMe()])
     .then(([data, me]) => {

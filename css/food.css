@@ -17,7 +17,7 @@
 /* 요일 탭: 스크롤해도 위에 붙어 있게 */
 #day-tabs {
   position: sticky;
-  top: 0;
+  top: var(--food-nav-h, 0px); /* 위에 붙은 바로가기 바로 아래 */
   z-index: 5;
   display: flex;
   flex-wrap: wrap;
@@ -241,10 +241,21 @@
 }
 
 /* ---------- 섹션 바로가기 ---------- */
+/* 내려가도 위에 붙어 있고, 지금 보고 있는 섹션을 남색으로 표시 */
 #food-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   gap: 8px;
-  margin-bottom: 24px;
+  margin: 0 -24px 16px;
+  padding: 8px 24px;
+  background-color: #fff;
+}
+
+#food-nav.stuck {
+  border-bottom: 1px solid var(--gray-line);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 #food-nav a {
@@ -260,13 +271,18 @@
   background-color: var(--navy-soft-hover);
 }
 
+#food-nav a[aria-current="true"] {
+  background-color: var(--navy);
+  color: #fff;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
-/* 섹션으로 이동했을 때 제목이 화면 맨 위에 딱 붙지 않게 */
+/* 섹션으로 이동했을 때 제목이 위에 붙은 바로가기에 가리지 않게 */
 .food-group {
-  scroll-margin-top: 12px;
+  scroll-margin-top: calc(var(--food-nav-h, 0px) + 12px);
 }
 
 /* ---------- 지금 식사 ---------- */

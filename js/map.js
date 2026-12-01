@@ -195,6 +195,18 @@ document.addEventListener("keydown", (event) => {
   if (map) closeInfo();
 });
 
+// ---------- 휴대폰: 옆으로 미는 필터 줄 ----------
+// 끝까지 밀면 오른쪽 흐림을 없앤다 (더 볼 것이 없다는 표시)
+const filterRows = document.querySelector(".filter-rows");
+
+function updateFilterFade() {
+  filterRows.classList.toggle("at-end", filterRows.scrollLeft + filterRows.clientWidth >= filterRows.scrollWidth - 2);
+}
+
+filterRows.addEventListener("scroll", updateFilterFade, { passive: true });
+window.addEventListener("resize", updateFilterFade);
+updateFilterFade();
+
 // ---------- 좌표 수정 모드 (?edit=1) ----------
 
 function setupEditMode() {

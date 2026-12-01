@@ -27,25 +27,28 @@
   <main id="content" tabindex="-1">
     <h1>캠퍼스 지도</h1>
 
-    <div class="filter-row">
-      <span class="filter-label">종류</span>
-      <div id="category-filters">
-        <button data-category="all" class="chip active">전체</button>
-        <button data-category="lecture" class="chip">강의동</button>
-        <button data-category="dorm" class="chip">생활관</button>
-        <button data-category="student" class="chip">학생 편의</button>
-        <button data-category="admin" class="chip">행정·산학</button>
-        <button data-category="etc" class="chip">기타</button>
+    <!-- 필터 두 줄: 휴대폰에서는 옆으로 미는 한 줄 -->
+    <div class="filter-rows">
+      <div class="filter-row">
+        <span class="filter-label" id="category-label">종류</span>
+        <div id="category-filters" role="group" aria-labelledby="category-label">
+          <button data-category="all" class="chip active">전체</button>
+          <button data-category="lecture" class="chip">강의동</button>
+          <button data-category="dorm" class="chip">생활관</button>
+          <button data-category="student" class="chip">학생 편의</button>
+          <button data-category="admin" class="chip">행정·산학</button>
+          <button data-category="etc" class="chip">기타</button>
+        </div>
       </div>
-    </div>
-    <div class="filter-row">
-      <span class="filter-label">편의시설</span>
-      <div id="facility-filters">
-        <button data-facility="cafe" class="chip">카페</button>
-        <button data-facility="food" class="chip">식당</button>
-        <button data-facility="store" class="chip">매점</button>
-        <button data-facility="atm" class="chip">ATM</button>
-        <button data-facility="print" class="chip">증명서·복사</button>
+      <div class="filter-row">
+        <span class="filter-label" id="facility-label">편의시설</span>
+        <div id="facility-filters" role="group" aria-labelledby="facility-label">
+          <button data-facility="cafe" class="chip">카페</button>
+          <button data-facility="food" class="chip">식당</button>
+          <button data-facility="store" class="chip">매점</button>
+          <button data-facility="atm" class="chip">ATM</button>
+          <button data-facility="print" class="chip">증명서·복사</button>
+        </div>
       </div>
     </div>
 

@@ -107,6 +107,38 @@ function setPressed(button, on) {
   button.setAttribute("aria-pressed", String(on));
 }
 
+// ---------- 긴 페이지 이동 ----------
+
+// 위에 붙는(sticky) 줄이 실제로 붙었을 때 stuck 클래스 (아래 테두리·그림자 표시용)
+function watchStuck(el) {
+  const update = () => {
+    const sticky = getComputedStyle(el).position === "sticky";
+    el.classList.toggle("stuck", sticky && el.getBoundingClientRect().top <= 0.5 && window.scrollY > 0);
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+}
+
+// 한 화면 넘게 내려가면 오른쪽 아래에 "맨 위로" 버튼
+function addToTopButton() {
+  const button = make("button", "to-top", "↑");
+  button.type = "button";
+  button.setAttribute("aria-label", "맨 위로");
+  button.hidden = true;
+  button.addEventListener("click", () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    document.querySelector("#content").focus({ preventScroll: true }); // 키보드로 눌렀을 때 포커스도 맨 위로
+  });
+  document.body.appendChild(button);
+  const update = () => {
+    button.hidden = window.scrollY < window.innerHeight;
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+}
+
 // 태그 하나 만들기 (글자는 innerText로 넣어 데이터가 HTML로 해석되지 않게 한다)
 function make(tag, className, text) {
   const el = document.createElement(tag);

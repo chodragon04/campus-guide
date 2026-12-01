@@ -348,6 +348,35 @@ function loadReviewSummary() {
   });
 }
 
+// ---------- 위에 붙은 섹션 바로가기: 지금 보고 있는 섹션 표시 ----------
+
+const foodNav = document.querySelector("#food-nav");
+const foodNavLinks = [...foodNav.querySelectorAll("a")];
+
+function updateFoodNav() {
+  const navHeight = foodNav.offsetHeight;
+  document.documentElement.style.setProperty("--food-nav-h", `${navHeight}px`); // 요일 탭이 바로 아래에 붙도록
+  let current = foodNavLinks[0];
+  for (let link of foodNavLinks) {
+    const section = document.querySelector(link.getAttribute("href"));
+    if (section.getBoundingClientRect().top <= navHeight + 40) current = link;
+  }
+  // 맨 아래까지 내려오면 마지막 섹션 (테크노파크는 짧아서 위쪽까지 올라오지 않음)
+  if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+    current = foodNavLinks[foodNavLinks.length - 1];
+  }
+  for (let link of foodNavLinks) {
+    if (link === current) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+window.addEventListener("scroll", updateFoodNav, { passive: true });
+window.addEventListener("resize", updateFoodNav);
+watchStuck(foodNav);
+addToTopButton();
+updateFoodNav();
+
 Promise.all([fetchJson("api/food", "data/food.json"), loadReviewSummary()])
   .then(([data, summary]) => {
     reviewSummary = summary;
@@ -368,6 +397,7 @@ Promise.all([fetchJson("api/food", "data/food.json"), loadReviewSummary()])
 
     const updated = new Date(data.updatedAt);
     document.querySelector("#updated").innerText = `업데이트: ${updated.toLocaleString("ko-KR")}`;
+    updateFoodNav();
   })
   .catch(() => {
     dormList.appendChild(make("p", "notice", "학식 데이터를 불러오지 못했습니다."));

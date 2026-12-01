@@ -6,6 +6,8 @@ const categoryButtons = document.querySelectorAll("#category-filters button");
 const facilityButtons = document.querySelectorAll("#facility-filters button");
 const list = document.querySelector("#building-list");
 const resultCount = document.querySelector("#result-count");
+const findBar = document.querySelector("#find-bar");
+const filterToggle = document.querySelector("#filter-toggle");
 
 let buildings = [];
 let categoryNames = {};
@@ -53,13 +55,49 @@ function render() {
   if (found.length === 0) list.appendChild(make("li", "notice", "조건에 맞는 건물이 없습니다."));
 }
 
-searchInput.addEventListener("input", render);
+// ---------- 휴대폰: 위에 붙은 검색칸 줄과 "필터" 버튼 ----------
+
+// 필터 버튼에 고른 필터 개수 표시 (종류 "전체"와 편의시설 없음은 세지 않음)
+function updateFilterToggle() {
+  const count = (selectedCategory !== "all" ? 1 : 0) + (selectedFacility ? 1 : 0);
+  filterToggle.innerText = "필터";
+  if (count > 0) {
+    const badge = make("span", "filter-count", String(count));
+    badge.setAttribute("aria-hidden", "true");
+    filterToggle.appendChild(badge);
+  }
+  filterToggle.setAttribute("aria-label", count > 0 ? `필터, ${count}개 고름` : "필터");
+}
+
+filterToggle.addEventListener("click", () => {
+  const open = !findBar.classList.contains("open");
+  findBar.classList.toggle("open", open);
+  filterToggle.setAttribute("aria-expanded", String(open));
+});
+
+// 내려가 있는 상태에서 결과가 바뀌면 목록 처음으로 (짧아진 목록의 빈 아래쪽에 남지 않게)
+function showResultsTop() {
+  if (!findBar.classList.contains("stuck")) return;
+  const y = resultCount.getBoundingClientRect().top + window.scrollY - findBar.offsetHeight - 8;
+  window.scrollTo(0, y);
+}
+
+function update() {
+  render();
+  updateFilterToggle();
+  showResultsTop();
+}
+
+watchStuck(findBar);
+addToTopButton();
+
+searchInput.addEventListener("input", update);
 
 for (let button of categoryButtons) {
   button.addEventListener("click", function () {
     selectedCategory = this.dataset.category;
     for (let b of categoryButtons) setPressed(b, b === this);
-    render();
+    update();
   });
 }
 
@@ -72,7 +110,7 @@ for (let button of facilityButtons) {
   button.addEventListener("click", function () {
     selectedFacility = selectedFacility === this.dataset.facility ? null : this.dataset.facility;
     for (let b of facilityButtons) setPressed(b, b.dataset.facility === selectedFacility);
-    render();
+    update();
   });
 }
 

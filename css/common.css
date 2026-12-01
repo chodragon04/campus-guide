@@ -642,3 +642,41 @@ h3 {
   border-radius: var(--radius-md);
   font-size: 1em;
 }
+
+/* ---------- 맨 위로 버튼 (긴 페이지: 건물·시설, 학식) ----------
+ * 휴대폰에서는 화면 오른쪽 끝에 붙여, 카드 안의 버튼(평가하기 등)과 겹치지 않게 한다 */
+.to-top {
+  position: fixed;
+  right: 6px;
+  bottom: 16px;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--navy);
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.to-top[hidden] {
+  display: none;
+}
+
+.to-top:hover {
+  background-color: var(--navy-hover);
+}
+
+@media (min-width: 601px) {
+  .to-top {
+    right: 24px;
+    bottom: 24px;
+    width: 44px;
+    height: 44px;
+  }
+}

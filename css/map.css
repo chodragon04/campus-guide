@@ -308,6 +308,58 @@
   }
 }
 
+/* 휴대폰: 필터 두 줄을 옆으로 미는 한 줄로 (지도를 화면 위쪽에) */
+@media (max-width: 600px) {
+  .filter-rows {
+    position: relative; /* 숨긴 줄 이름이 페이지 밖으로 삐져나가지 않게 */
+    display: flex;
+    gap: 6px;
+    margin: 4px -6px 0;
+    padding: 6px;
+    overflow-x: auto;
+    scroll-padding-inline: 48px; /* Tab으로 옮겨 간 버튼이 흐린 끝에 걸리지 않게 */
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+    mask-image: linear-gradient(to right, #000 85%, transparent); /* 오른쪽이 흐려져 더 있다는 것을 보여 줌 */
+  }
+
+  .filter-rows::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-rows.at-end {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  #content .filter-rows .filter-row {
+    flex-direction: row;
+    flex-shrink: 0;
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  .filter-rows .filter-row + .filter-row {
+    padding-left: 6px;
+    border-left: 1px solid var(--gray-line);
+  }
+
+  /* 줄 이름(종류·편의시설)은 화면 읽기 프로그램만 */
+  .filter-rows .filter-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .filter-rows #category-filters,
+  .filter-rows #facility-filters {
+    flex-wrap: nowrap;
+  }
+}
+
 @media (max-width: 480px) {
   #map {
     height: 420px;

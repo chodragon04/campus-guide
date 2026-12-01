@@ -34,6 +34,7 @@
 
 .map-link {
   display: inline-block;
+  align-self: flex-start; /* 누르는 영역을 글자만큼만 (카드 너비 전체로 늘어나지 않게) */
   margin-top: auto;
   padding: 6px 0;
   color: var(--navy);
@@ -43,4 +44,72 @@
 
 .map-link:hover {
   text-decoration: underline;
+}
+
+/* ---------- 검색칸 + 필터 ---------- */
+.find-line {
+  display: flex;
+  gap: 8px;
+}
+
+.find-line .input {
+  flex: 1;
+  min-width: 0;
+}
+
+#filter-toggle {
+  display: none; /* 넓은 화면에서는 필터가 늘 보임 */
+}
+
+/* 휴대폰: 검색칸 줄이 위에 붙어 있고, 필터는 "필터" 버튼으로 펼침 */
+@media (max-width: 600px) {
+  #find-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 -24px;
+    padding: 8px 24px;
+    background-color: #fff;
+  }
+
+  #find-bar.stuck {
+    border-bottom: 1px solid var(--gray-line);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  #filter-toggle {
+    display: inline-flex;
+    padding: 0 12px;
+    font-size: 0.9em;
+  }
+
+  #filter-toggle::after {
+    content: "▾";
+    margin-left: 2px;
+  }
+
+  #filter-toggle[aria-expanded="true"]::after {
+    content: "▴";
+  }
+
+  #filter-panel {
+    display: none;
+  }
+
+  #find-bar.open #filter-panel {
+    display: block;
+    padding-bottom: 4px;
+  }
+}
+
+/* 필터 버튼 옆 숫자: 고른 필터 개수 */
+.filter-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--red);
+  color: #fff;
+  font-size: 0.8em;
+  line-height: 18px;
+  text-align: center;
 }

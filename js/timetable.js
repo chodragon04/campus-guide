@@ -400,6 +400,7 @@ function showSemesters(info) {
     if (index < currentIndex) when = "지난 학기";
     else if (index > currentIndex) when = seasonal ? "계절학기" : "다음 학기";
     const link = make("a", s.id === semester ? "semester-tab active" : "semester-tab");
+    if (s.id === semester) link.setAttribute("aria-current", "page");
     link.appendChild(make("strong", "", s.name.replace("학년도", "년")));
     link.appendChild(make("span", "", when));
     const query = new URLSearchParams({ semester: s.id });

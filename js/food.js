@@ -66,7 +66,7 @@ function makeDormCard(cafeteria, date) {
 // 선택한 요일(1 월 ~ 7 일)의 생활관 식단 보여주기
 function showDay(dayNumber) {
   for (let tab of tabs) {
-    tab.classList.toggle("active", tab.dataset.day === String(dayNumber));
+    setPressed(tab, tab.dataset.day === String(dayNumber));
   }
   const date = foodData.week[dayNumber - 1];
   dormList.innerHTML = "";
@@ -111,7 +111,7 @@ function makeFixedCard(cafeteria) {
   card.appendChild(grid);
 
   function showBrand(brand) {
-    for (let button of brandRow.children) button.classList.toggle("active", button.innerText.startsWith(brand.brand));
+    for (let button of brandRow.children) setPressed(button, button.dataset.brand === brand.brand);
     grid.innerHTML = "";
     for (let menu of brand.menus) grid.appendChild(makeMenuItem(cafeteria, brand, menu));
   }
@@ -119,6 +119,7 @@ function makeFixedCard(cafeteria) {
   for (let brand of cafeteria.brands) {
     const button = make("button", "", `${brand.brand} ${brand.menus.length}`);
     button.type = "button";
+    button.dataset.brand = brand.brand;
     button.addEventListener("click", () => showBrand(brand));
     brandRow.appendChild(button);
   }
@@ -265,6 +266,7 @@ function makeReviewForm(target, title, myReview) {
   form.appendChild(counter);
 
   const message = make("p", "review-message");
+  message.setAttribute("role", "status"); // 저장·삭제 결과를 화면 읽기 프로그램이 읽어 줌
   form.appendChild(message);
 
   const actions = make("div", "review-actions");

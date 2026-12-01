@@ -114,7 +114,7 @@ function moveToMe() {
 
 function setLocating(on) {
   locateButton.innerText = on ? "위치 끄기" : "내 위치 보기";
-  locateButton.classList.toggle("active", on);
+  setPressed(locateButton, on);
   recenterButton.style.display = on && myPosition && map ? "" : "none";
 }
 
@@ -220,10 +220,11 @@ function makeTypeButtons() {
   const types = Object.keys(FACILITY_LABELS).filter((type) => spots.some((s) => s.facility.type === type));
   for (let type of ["all"].concat(types)) {
     const count = type === "all" ? spots.length : spots.filter((s) => s.facility.type === type).length;
-    const button = make("button", type === nearbyType ? "active" : "", `${type === "all" ? "전체" : FACILITY_LABELS[type]} ${count}`);
+    const button = make("button", "", `${type === "all" ? "전체" : FACILITY_LABELS[type]} ${count}`);
+    setPressed(button, type === nearbyType);
     button.addEventListener("click", () => {
       nearbyType = type;
-      for (let b of nearbyFilters.children) b.classList.toggle("active", b === button);
+      for (let b of nearbyFilters.children) setPressed(b, b === button);
       renderNearby();
     });
     nearbyFilters.appendChild(button);

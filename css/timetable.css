@@ -257,8 +257,10 @@ body.sheet-open {
   overflow: hidden;
 }
 
-.course-sheet:focus {
+.course-sheet:focus,
+.course-sheet:focus-visible {
   outline: none;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2); /* 창 자체에는 포커스 링을 그리지 않음 */
 }
 
 .sheet-grab {

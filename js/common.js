@@ -6,6 +6,7 @@ const menuLinks = document.querySelectorAll("#menu a");
 for (let link of menuLinks) {
   if (link.dataset.key === currentPage) {
     link.classList.add("current");
+    link.setAttribute("aria-current", "page"); // 화면 읽기 프로그램에 "현재 페이지"로 알림
   }
 }
 
@@ -58,6 +59,12 @@ function currentMeal() {
 function courseTime(course) {
   if (!course.slots || course.slots.length === 0) return "시간 미정";
   return course.slots.map((slot) => `${slot.day} ${slotTime(slot)}`).join(", ");
+}
+
+// 필터·탭 버튼의 선택 상태: 화면(active 클래스)과 화면 읽기 프로그램(aria-pressed)에 같이 표시
+function setPressed(button, on) {
+  button.classList.toggle("active", on);
+  button.setAttribute("aria-pressed", String(on));
 }
 
 // 태그 하나 만들기 (글자는 innerText로 넣어 데이터가 HTML로 해석되지 않게 한다)
@@ -221,14 +228,20 @@ function setupAuthMenu() {
       // 친구 페이지 링크 (받은 친구 신청이 있으면 숫자 표시)
       const friends = make("a", "auth-friends", "친구");
       friends.href = "friends.html";
-      if (currentPage === "friends") friends.classList.add("current");
+      if (currentPage === "friends") {
+        friends.classList.add("current");
+        friends.setAttribute("aria-current", "page");
+      }
       if (me.user.friendRequests > 0) friends.appendChild(make("span", "badge", String(me.user.friendRequests)));
       box.appendChild(friends);
       // 아이디를 누르면 계정 설정(비밀번호 변경)
       const account = make("a", "auth-user", me.user.nickname || me.user.username);
       account.href = "settings.html";
       account.title = "계정 설정";
-      if (currentPage === "settings") account.classList.add("current");
+      if (currentPage === "settings") {
+        account.classList.add("current");
+        account.setAttribute("aria-current", "page");
+      }
       box.appendChild(account);
       const logout = make("button", "auth-button", "로그아웃");
       logout.addEventListener("click", () => {

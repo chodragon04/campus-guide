@@ -12,9 +12,10 @@
   <link rel="stylesheet" href="css/map.css">
 </head>
 <body data-page="map">
+  <a href="#content" class="skip-link">본문 바로가기</a>
   <header id="site-header">
     <a href="index.html" id="logo"><svg viewBox="0 0 30 30" class="logo-mark" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="8" fill="#fff"/><path d="M8.5 21.5C8.5 14 21.5 16 21.5 8.5" fill="none" stroke="#898D8D" stroke-width="2" stroke-dasharray="2.2 2.4" stroke-linecap="round"/><circle cx="8.5" cy="21.5" r="3.2" fill="#00205B"/><circle cx="15" cy="15" r="1.6" fill="#898D8D"/><circle cx="21.5" cy="8.5" r="3.6" fill="#A4343A"/></svg><span>과기대 캠퍼스 가이드</span></a>
-    <nav id="menu">
+    <nav id="menu" aria-label="주 메뉴">
       <a href="index.html" data-key="home">홈</a>
       <a href="map.html" data-key="map">캠퍼스 지도</a>
       <a href="buildings.html" data-key="buildings">건물·시설</a>
@@ -23,7 +24,7 @@
     </nav>
   </header>
 
-  <main id="content">
+  <main id="content" tabindex="-1">
     <h1>캠퍼스 지도</h1>
 
     <div class="filter-row">
@@ -48,7 +49,7 @@
       </div>
     </div>
 
-    <p id="map-status" class="hint"></p>
+    <p id="map-status" class="hint" role="status"></p>
     <div class="map-layout">
       <div id="map"></div>
 

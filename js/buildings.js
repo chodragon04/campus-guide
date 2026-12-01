@@ -58,16 +58,20 @@ searchInput.addEventListener("input", render);
 for (let button of categoryButtons) {
   button.addEventListener("click", function () {
     selectedCategory = this.dataset.category;
-    for (let b of categoryButtons) b.classList.toggle("active", b === this);
+    for (let b of categoryButtons) setPressed(b, b === this);
     render();
   });
 }
+
+// 처음 선택 상태 ("전체"만 선택됨)
+for (let b of categoryButtons) setPressed(b, b.classList.contains("active"));
+for (let b of facilityButtons) setPressed(b, false);
 
 // 편의시설 버튼은 한 번 더 누르면 해제
 for (let button of facilityButtons) {
   button.addEventListener("click", function () {
     selectedFacility = selectedFacility === this.dataset.facility ? null : this.dataset.facility;
-    for (let b of facilityButtons) b.classList.toggle("active", b.dataset.facility === selectedFacility);
+    for (let b of facilityButtons) setPressed(b, b.dataset.facility === selectedFacility);
     render();
   });
 }

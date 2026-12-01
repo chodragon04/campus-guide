@@ -96,6 +96,7 @@
 
 .place-link {
   margin-left: 8px;
+  padding: 7px 4px;
   color: var(--navy);
   font-size: 0.75em;
   font-weight: normal;
@@ -108,6 +109,7 @@
 
 /* ---------- 별점·한줄평 ---------- */
 .review-chip {
+  min-height: 26px;
   margin-left: 8px;
   padding: 1px 8px;
   border: 1px solid #e0c36a;

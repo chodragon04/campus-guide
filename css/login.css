@@ -62,11 +62,13 @@
 }
 
 #switch-mode a {
+  padding: 6px 2px;
   color: var(--navy);
 }
 
 #forgot-link {
-  margin-top: 4px;
+  margin-top: 0;
+  padding: 5px 0;
   color: #555;
   font-size: 0.85em;
   text-align: center;

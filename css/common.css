@@ -41,6 +41,16 @@ select {
   box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--red);
 }
 
+/* 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글자 (검색칸 이름표 등) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* 본문 바로가기: 평소에는 숨어 있다가 Tab을 처음 누르면 왼쪽 위에 나타남 */
 .skip-link {
   position: absolute;
@@ -101,8 +111,10 @@ h3 {
   flex-shrink: 0;
 }
 
+/* 누르는 영역을 최소 24px 이상으로: 글자 위아래 여백(인라인이라 모양과 줄 높이는 그대로) */
 #menu a {
-  margin-left: 16px;
+  margin-left: 12px;
+  padding: 7px 5px;
   color: #c3cad8;
   text-decoration: none;
 }
@@ -303,6 +315,7 @@ h3 {
 .fac-bank { border-color: #7fa7d9; }
 
 .members summary {
+  padding: 5px 0;
   color: #555;
   font-size: 0.9em;
   cursor: pointer;
@@ -325,7 +338,7 @@ h3 {
   #site-header nav {
     order: 3;
     display: flex;
-    gap: 18px;
+    gap: 8px;
     width: 100%;
     margin-left: 0;
     overflow-x: auto;
@@ -335,6 +348,7 @@ h3 {
 
   #menu a {
     margin-left: 0;
+    padding: 6px 5px;
   }
 
   .auth-menu {
@@ -351,6 +365,7 @@ h3 {
 
 /* 강의실 → 지도 링크 */
 .room-link {
+  padding: 5px 0; /* 누르는 영역 넓히기 (인라인이라 모양은 그대로) */
   color: inherit;
   text-decoration: underline dotted;
   text-underline-offset: 2px;
@@ -371,6 +386,7 @@ h3 {
 }
 
 .auth-user {
+  padding: 7px 0;
   color: #fff;
   text-decoration: none;
 }
@@ -402,6 +418,7 @@ h3 {
 
 .auth-friends {
   position: relative;
+  padding: 7px 0;
   color: #c3cad8;
   text-decoration: none;
 }

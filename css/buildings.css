@@ -41,7 +41,9 @@
 }
 
 .map-link {
+  display: inline-block;
   margin-top: auto;
+  padding: 6px 0;
   color: var(--navy);
   font-size: 0.9em;
   text-decoration: none;

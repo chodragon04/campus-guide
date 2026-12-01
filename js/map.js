@@ -37,6 +37,8 @@ function addMarker(building) {
   const pin = make("button", `pin cat-${building.category}`);
   pin.appendChild(make("span", "", String(building.no))); // 핀은 기울어져 있고 숫자만 똑바로 세운다
   pin.title = building.name;
+  // 화면 읽기 프로그램이 숫자만 읽지 않도록 건물 이름을 이름으로 준다
+  pin.setAttribute("aria-label", `${building.no}번 ${building.name}`);
 
   const overlay = new kakao.maps.CustomOverlay({
     position: new kakao.maps.LatLng(building.lat, building.lng),

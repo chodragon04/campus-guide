@@ -178,7 +178,7 @@
   transform: rotate(-45deg);
   background-color: var(--navy);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   cursor: pointer;
@@ -189,8 +189,9 @@
   transform: rotate(45deg);
 }
 
-.pin.cat-dorm { background-color: #2e8b57; }
-.pin.cat-student { background-color: #d48a00; }
+/* 흰 숫자와의 명도 대비 4.5:1 이상 (생활관 초록은 아주 조금 어둡게, 학생 편의 주황은 숫자를 어둡게) */
+.pin.cat-dorm { background-color: #2b8553; }
+.pin.cat-student { background-color: #d48a00; color: #1b1f24; }
 .pin.cat-admin { background-color: #7a4fc4; }
 .pin.cat-etc { background-color: var(--gray-text); }
 

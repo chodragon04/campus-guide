@@ -3,7 +3,6 @@
 서울과학기술대학교 학생과 방문자를 위한 캠퍼스 안내 웹사이트입니다. (2026-2 웹프로그래밍 프로젝트)
 
 - 홈페이지: https://campus-guide-az3a.onrender.com (Render, Node.js 서버 + API)
-- 예비 주소: https://chodragon04.github.io/campus-guide/ (GitHub Pages, 서버 없이 JSON 파일로 동작)
 
 > Render 무료 서버는 한동안 접속이 없으면 잠들어서 첫 접속에 30~50초가 걸릴 수 있습니다.
 
@@ -31,7 +30,7 @@
 
 ## 사용 기술
 
-HTML, CSS, JavaScript(DOM, 이벤트), 카카오 지도 API, Geolocation API, localStorage, fetch(JSON), Node.js + Express(서버·API), Render(배포), MongoDB Atlas, GitHub Actions, GitHub Pages
+HTML, CSS, JavaScript(DOM, 이벤트), 카카오 지도 API, Geolocation API, localStorage, fetch(JSON), Node.js + Express(서버·API), Render(배포), MongoDB Atlas, GitHub Actions
 
 ## 서버 (Node.js + Express)
 
@@ -70,7 +69,7 @@ npm start          # http://localhost:3000
 | `PUT /api/reviews` | 한줄평 남기기·고치기 `{ target, rating, text }` (로그인 필요) |
 | `DELETE /api/reviews?target=...` | 내 한줄평 삭제 |
 
-- 브라우저는 API를 먼저 부르고, 서버가 없는 곳(GitHub Pages)에서는 같은 내용의 `data/*.json`을 대신 불러온다.
+- 브라우저는 API를 먼저 부르고, API가 응답하지 않으면 같은 내용의 `data/*.json`을 대신 불러온다.
 - 저장소의 크롤러·설정 파일은 공개하지 않도록 `css/`, `js/`, `data/` 폴더와 html 파일만 제공한다.
 - `data/*.json`이 바뀌면(Actions가 갱신) 다음 요청 때 다시 읽는다.
 
@@ -126,7 +125,7 @@ npm start          # http://localhost:3000
 - 직전 학기와 그 계절학기는 더 이상 바뀌지 않으므로 파일이 없을 때만 한 번 받는다. 현재 학기는 수강 정정 등으로 바뀔 수 있어 매번 다시 받는다.
 - 다음 학기는 매번 조회해 보고 강좌가 200개 이상 올라왔을 때만 목록에 넣는다(개설 초기에는 몇 개만 보임, 2026-12 기준 2027-1은 1개).
 - 셋 밖으로 밀려난 오래된 학기 파일은 지운다. 현재 학기를 못 받으면(강좌 0개, 오류) 실패로 끝내고 기존 파일을 그대로 둔다.
-- 요청이 올 때마다 학교 서버에서 바로 받지 않고 미리 받아 두는 이유: 학교 사이트는 세션을 받고 요청을 두 번 보내야 해서 느리고, 사용자 요청이 그대로 학교 서버 부담이 되며, 학교 사이트에 장애가 나면 같이 멈추고, 서버 없는 GitHub Pages에서는 쓸 수 없다.
+- 요청이 올 때마다 학교 서버에서 바로 받지 않고 미리 받아 두는 이유: 학교 사이트는 세션을 받고 요청을 두 번 보내야 해서 느리고, 사용자 요청이 그대로 학교 서버 부담이 되며, 학교 사이트에 장애가 나면 같이 멈춘다.
 - 강의 시간 `"수(3 ~ 4), 목(3)"`은 요일·시작 교시·끝 교시로 나눠 저장한다.
 - 내 시간표는 로그인하면 서버(MongoDB)에 강좌 ID만 저장하고, 로그인하지 않으면 브라우저의 localStorage에 저장한다.
 

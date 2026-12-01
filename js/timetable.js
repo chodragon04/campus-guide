@@ -159,6 +159,40 @@ searchInput.addEventListener("input", () => {
 
 // ---------- 시간표 그리기 ----------
 
+// 휴대폰(600px 이하)에서는 칸이 너무 좁아 과목명이 한 글자씩 줄바꿈되므로 하루씩 본다
+const narrowScreen = window.matchMedia("(max-width: 600px)");
+const dayView = document.querySelector("#day-view");
+let selectedDay = null; // 휴대폰에서 보고 있는 요일
+
+narrowScreen.addEventListener("change", () => render());
+
+// 휴대폰 요일 고르기: 처음에는 오늘(주말이고 주말 수업이 없으면 월요일)
+function drawDayTabs(days) {
+  dayView.innerHTML = "";
+  if (!narrowScreen.matches) {
+    dayView.hidden = true;
+    return;
+  }
+  dayView.hidden = false;
+  if (!days.includes(selectedDay)) {
+    const today = ["일", "월", "화", "수", "목", "금", "토"][new Date().getDay()];
+    selectedDay = days.includes(today) ? today : days[0];
+  }
+  for (let day of days) {
+    const count = myCourses.filter((c) => c.slots.some((s) => s.day === day)).length;
+    const button = make("button", day === selectedDay ? "active" : "", day);
+    if (count > 0) button.appendChild(make("span", "day-count", String(count)));
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(day === selectedDay));
+    button.setAttribute("aria-label", `${day}요일 수업 ${count}개`);
+    button.addEventListener("click", () => {
+      selectedDay = day;
+      render();
+    });
+    dayView.appendChild(button);
+  }
+}
+
 function drawTimetable() {
   timetable.innerHTML = "";
 
@@ -166,33 +200,39 @@ function drawTimetable() {
   const usedDays = myCourses.flatMap((c) => c.slots.map((s) => s.day));
   const dayCount = usedDays.includes("일") ? 7 : usedDays.includes("토") ? 6 : 5;
   const lastPeriod = Math.max(9, ...myCourses.flatMap((c) => c.slots.map((s) => s.end)));
-  timetable.style.gridTemplateColumns = `52px repeat(${dayCount}, 1fr)`;
+  const days = DAYS.slice(0, dayCount);
+  drawDayTabs(days);
+  const shownDays = narrowScreen.matches ? [selectedDay] : days; // 휴대폰은 고른 요일 하나만
+  timetable.classList.toggle("single-day", narrowScreen.matches);
+  timetable.style.gridTemplateColumns = `52px repeat(${shownDays.length}, 1fr)`;
 
   // 머리줄(요일)과 시간 칸 (한 줄 = 한 교시)
   timetable.appendChild(make("div", "corner"));
-  for (let d = 0; d < dayCount; d++) {
-    timetable.appendChild(make("div", "day-head", DAYS[d]));
+  for (let day of shownDays) {
+    timetable.appendChild(make("div", "day-head", day));
   }
   for (let p = 1; p <= lastPeriod; p++) {
     const label = make("div", "period", periodStart(p));
     label.style.gridRow = p + 1;
     timetable.appendChild(label);
-    for (let d = 0; d < dayCount; d++) {
+    shownDays.forEach((day, d) => {
       const cell = make("div", "cell");
       cell.style.gridRow = p + 1;
       cell.style.gridColumn = d + 2;
       timetable.appendChild(cell);
-    }
+    });
   }
 
   // 과목 블록: grid-row로 시작 교시부터 끝 교시까지 차지
   myCourses.forEach((course, index) => {
     for (let slot of course.slots) {
+      if (!shownDays.includes(slot.day)) continue;
       const block = make("div", "class-block");
-      block.style.gridColumn = DAYS.indexOf(slot.day) + 2;
+      block.style.gridColumn = shownDays.indexOf(slot.day) + 2;
       block.style.gridRow = `${slot.start + 1} / ${slot.end + 2}`;
       block.style.backgroundColor = COLORS[index % COLORS.length];
       block.appendChild(make("strong", "", course.name));
+      if (narrowScreen.matches) block.appendChild(make("span", "block-time", slotTime(slot))); // 하루 보기는 칸이 넓어 시간도
       block.appendChild(makeRoomLinks(course.room, buildings));
       const friends = classmates.get(course.id);
       if (friendName) {
@@ -313,6 +353,7 @@ function startFriendView() {
   // 볼 수 없을 때: 빈 시간표 대신 안내만
   function cannotView(text, link) {
     timetable.style.display = "none";
+    dayView.style.display = "none";
     document.querySelector("#list-head").style.display = "none";
     courseList.style.display = "none";
     showMessage(text);

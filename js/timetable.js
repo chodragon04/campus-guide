@@ -159,93 +159,186 @@ searchInput.addEventListener("input", () => {
 
 // ---------- 시간표 그리기 ----------
 
-// 휴대폰(600px 이하)에서는 칸이 너무 좁아 과목명이 한 글자씩 줄바꿈되므로 하루씩 본다
+// 휴대폰(600px 이하): 한 주를 그대로 보여 주되 칸이 좁으므로 블록에는 과목명과 줄인 강의실만 넣고,
+// 블록을 누르면 아래에서 올라오는 상세 창(교수·시간·강의실 지도 링크·함께 듣는 친구·빼기)을 연다
 const narrowScreen = window.matchMedia("(max-width: 600px)");
-const dayView = document.querySelector("#day-view");
-let selectedDay = null; // 휴대폰에서 보고 있는 요일
+narrowScreen.addEventListener("change", () => {
+  closeSheet();
+  render();
+});
 
-narrowScreen.addEventListener("change", () => render());
-
-// 휴대폰 요일 고르기: 처음에는 오늘(주말이고 주말 수업이 없으면 월요일)
-function drawDayTabs(days) {
-  dayView.innerHTML = "";
-  if (!narrowScreen.matches) {
-    dayView.hidden = true;
-    return;
-  }
-  dayView.hidden = false;
-  if (!days.includes(selectedDay)) {
-    const today = ["일", "월", "화", "수", "목", "금", "토"][new Date().getDay()];
-    selectedDay = days.includes(today) ? today : days[0];
-  }
-  for (let day of days) {
-    const count = myCourses.filter((c) => c.slots.some((s) => s.day === day)).length;
-    const button = make("button", day === selectedDay ? "active" : "", day);
-    if (count > 0) button.appendChild(make("span", "day-count", String(count)));
-    button.type = "button";
-    button.setAttribute("aria-pressed", String(day === selectedDay));
-    button.setAttribute("aria-label", `${day}요일 수업 ${count}개`);
-    button.addEventListener("click", () => {
-      selectedDay = day;
-      render();
-    });
-    dayView.appendChild(button);
-  }
+// "미래관-320" → "미래320", "다빈치관-402, 다빈치관-403" → "다빈치402 외"
+function shortRoom(roomText) {
+  if (!roomText) return "";
+  const rooms = roomText.split(",").map((r) => r.trim());
+  const match = rooms[0].match(/^(.+?)-(\S+)$/);
+  if (!match) return rooms[0];
+  const building = match[1].replace(/\(.*\)/, "").replace(/\s/g, "").replace(/관$/, "").slice(0, 4);
+  return `${building}${match[2]}${rooms.length > 1 ? " 외" : ""}`;
 }
 
 function drawTimetable() {
   timetable.innerHTML = "";
+  const compact = narrowScreen.matches;
+  timetable.classList.toggle("compact", compact);
 
   // 토·일 수업이 있을 때만 주말 칸 표시, 시간은 최소 9교시(17시)까지
   const usedDays = myCourses.flatMap((c) => c.slots.map((s) => s.day));
   const dayCount = usedDays.includes("일") ? 7 : usedDays.includes("토") ? 6 : 5;
   const lastPeriod = Math.max(9, ...myCourses.flatMap((c) => c.slots.map((s) => s.end)));
-  const days = DAYS.slice(0, dayCount);
-  drawDayTabs(days);
-  const shownDays = narrowScreen.matches ? [selectedDay] : days; // 휴대폰은 고른 요일 하나만
-  timetable.classList.toggle("single-day", narrowScreen.matches);
-  timetable.style.gridTemplateColumns = `52px repeat(${shownDays.length}, 1fr)`;
+  const today = ["일", "월", "화", "수", "목", "금", "토"][new Date().getDay()];
+  timetable.style.gridTemplateColumns = `${compact ? 22 : 52}px repeat(${dayCount}, 1fr)`;
 
-  // 머리줄(요일)과 시간 칸 (한 줄 = 한 교시)
+  // 머리줄(요일)과 시간 칸 (한 줄 = 한 교시). 휴대폰은 "9:00" 대신 "9"
   timetable.appendChild(make("div", "corner"));
-  for (let day of shownDays) {
-    timetable.appendChild(make("div", "day-head", day));
+  for (let d = 0; d < dayCount; d++) {
+    timetable.appendChild(make("div", DAYS[d] === today ? "day-head today" : "day-head", DAYS[d]));
   }
   for (let p = 1; p <= lastPeriod; p++) {
-    const label = make("div", "period", periodStart(p));
+    const label = make("div", "period", compact ? String(8 + p) : periodStart(p));
     label.style.gridRow = p + 1;
     timetable.appendChild(label);
-    shownDays.forEach((day, d) => {
+    for (let d = 0; d < dayCount; d++) {
       const cell = make("div", "cell");
       cell.style.gridRow = p + 1;
       cell.style.gridColumn = d + 2;
       timetable.appendChild(cell);
-    });
+    }
   }
 
   // 과목 블록: grid-row로 시작 교시부터 끝 교시까지 차지
   myCourses.forEach((course, index) => {
     for (let slot of course.slots) {
-      if (!shownDays.includes(slot.day)) continue;
       const block = make("div", "class-block");
-      block.style.gridColumn = shownDays.indexOf(slot.day) + 2;
+      block.style.gridColumn = DAYS.indexOf(slot.day) + 2;
       block.style.gridRow = `${slot.start + 1} / ${slot.end + 2}`;
       block.style.backgroundColor = COLORS[index % COLORS.length];
       block.appendChild(make("strong", "", course.name));
-      if (narrowScreen.matches) block.appendChild(make("span", "block-time", slotTime(slot))); // 하루 보기는 칸이 넓어 시간도
-      block.appendChild(makeRoomLinks(course.room, buildings));
       const friends = classmates.get(course.id);
-      if (friendName) {
-        if (alsoMine.has(course.id)) block.appendChild(make("span", "classmates", "나도 들음"));
-      } else if (friends) {
-        const badge = make("span", "classmates", `친구 ${friends.length}명`);
-        badge.title = `함께 듣는 친구: ${friends.join(", ")}`;
-        block.appendChild(badge);
+
+      if (compact) {
+        block.appendChild(make("span", "block-room", shortRoom(course.room)));
+        if (friendName ? alsoMine.has(course.id) : friends) block.appendChild(make("span", "block-dot"));
+        // 누르면 상세 창 (키보드로도 열 수 있게 버튼 역할)
+        block.tabIndex = 0;
+        block.setAttribute("role", "button");
+        block.setAttribute("aria-label", `${course.name}, ${slot.day} ${slotTime(slot)}, 자세히 보기`);
+        block.addEventListener("click", () => openSheet(course, block));
+        block.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openSheet(course, block);
+          }
+        });
+      } else {
+        block.appendChild(makeRoomLinks(course.room, buildings));
+        if (friendName) {
+          if (alsoMine.has(course.id)) block.appendChild(make("span", "classmates", "나도 들음"));
+        } else if (friends) {
+          const badge = make("span", "classmates", `친구 ${friends.length}명`);
+          badge.title = `함께 듣는 친구: ${friends.join(", ")}`;
+          block.appendChild(badge);
+        }
       }
       timetable.appendChild(block);
     }
   });
 }
+
+// ---------- 휴대폰: 과목 상세 창 (아래에서 올라오는 대화상자) ----------
+
+const sheetBackdrop = make("div", "sheet-backdrop");
+const sheet = make("div", "course-sheet");
+sheet.setAttribute("role", "dialog");
+sheet.setAttribute("aria-modal", "true");
+sheet.setAttribute("aria-labelledby", "sheet-title");
+sheet.tabIndex = -1;
+document.body.appendChild(sheetBackdrop);
+document.body.appendChild(sheet);
+let sheetOpener = null; // 창을 닫으면 포커스를 돌려줄 블록
+
+sheetBackdrop.addEventListener("click", closeSheet);
+
+function openSheet(course, opener) {
+  sheetOpener = opener;
+  sheet.innerHTML = "";
+  sheet.appendChild(make("div", "sheet-grab"));
+  const close = make("button", "sheet-close", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "닫기");
+  close.addEventListener("click", closeSheet);
+  sheet.appendChild(close);
+
+  const title = make("h2", "", course.name);
+  title.id = "sheet-title";
+  sheet.appendChild(title);
+  sheet.appendChild(make("p", "sheet-meta", `${courseTime(course)} · ${course.prof || "교수 미정"} · ${course.credit}학점`));
+  const rooms = make("p", "sheet-rooms");
+  rooms.appendChild(makeRoomLinks(course.room, buildings));
+  sheet.appendChild(rooms);
+
+  const friends = classmates.get(course.id);
+  if (friendName) {
+    if (alsoMine.has(course.id)) sheet.appendChild(make("p", "classmates", "나도 듣는 수업"));
+  } else if (friends) {
+    sheet.appendChild(make("p", "classmates", `함께 듣는 친구: ${friends.join(", ")}`));
+  }
+
+  const actions = make("div", "sheet-actions");
+  const firstRoom = (course.room || "").split(",")[0].trim();
+  const building = firstRoom ? findBuildingByRoom(buildings, firstRoom) : null;
+  if (building) {
+    const map = make("a", "sheet-button", "지도에서 보기");
+    map.href = `map.html?b=${encodeURIComponent(building.id)}`;
+    actions.appendChild(map);
+  }
+  if (!friendName) {
+    const remove = make("button", "sheet-button secondary", "시간표에서 빼기");
+    remove.type = "button";
+    remove.addEventListener("click", () => {
+      closeSheet();
+      removeCourse(course.id);
+      showMessage(`${course.name}을(를) 뺐습니다.`);
+    });
+    actions.appendChild(remove);
+  }
+  if (actions.children.length > 0) sheet.appendChild(actions);
+
+  sheetBackdrop.classList.add("open");
+  sheet.classList.add("open");
+  document.body.classList.add("sheet-open"); // 뒤 화면 스크롤 막기
+  sheet.focus();
+}
+
+function closeSheet() {
+  if (!sheet.classList.contains("open")) return;
+  sheet.classList.remove("open");
+  sheetBackdrop.classList.remove("open");
+  document.body.classList.remove("sheet-open");
+  if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus();
+  sheetOpener = null;
+}
+
+// Esc로 닫기, Tab은 창 안에서만 돌게
+document.addEventListener("keydown", (event) => {
+  if (!sheet.classList.contains("open")) return;
+  if (event.key === "Escape") {
+    closeSheet();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const items = [...sheet.querySelectorAll("a[href], button")];
+  if (items.length === 0) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
 
 function drawList() {
   courseList.innerHTML = "";
@@ -353,7 +446,6 @@ function startFriendView() {
   // 볼 수 없을 때: 빈 시간표 대신 안내만
   function cannotView(text, link) {
     timetable.style.display = "none";
-    dayView.style.display = "none";
     document.querySelector("#list-head").style.display = "none";
     courseList.style.display = "none";
     showMessage(text);

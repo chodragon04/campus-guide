@@ -149,6 +149,53 @@ h3 {
   font-size: 0.9em;
 }
 
+/* ---------- 안내 문구 (성공·오류·안내): 글자색 + 아이콘 ---------- */
+.msg {
+  color: var(--gray-text);
+}
+
+.msg.is-success {
+  color: #2e7d4f;
+}
+
+.msg.is-error {
+  color: var(--red);
+}
+
+.msg.is-info {
+  color: var(--navy);
+}
+
+.msg.is-success::before,
+.msg.is-error::before,
+.msg.is-info::before {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 1.25em;
+  height: 1.25em;
+  margin-right: 6px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.8em;
+  vertical-align: 1px;
+}
+
+.msg.is-success::before {
+  content: "✓";
+  background-color: #2e7d4f;
+}
+
+.msg.is-error::before {
+  content: "!";
+  background-color: var(--red);
+}
+
+.msg.is-info::before {
+  content: "i";
+  background-color: var(--navy);
+}
+
 /* ---------- 필터 버튼 줄 (건물·시설, 캠퍼스 지도) ---------- */
 .filter-row {
   display: flex;

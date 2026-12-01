@@ -94,7 +94,6 @@ button:hover {
 #message {
   min-height: 1.6em;
   margin: 12px 0 8px;
-  color: var(--red);
 }
 
 /* 시간표: CSS grid로 요일(열) × 교시(행) */

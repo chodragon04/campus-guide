@@ -9,12 +9,12 @@ recoverForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const newPassword = document.querySelector("#new-password").value;
   if (newPassword !== document.querySelector("#confirm-password").value) {
-    recoverMessage.innerText = "새 비밀번호와 확인이 서로 다릅니다.";
+    setStatus(recoverMessage, "새 비밀번호와 확인이 서로 다릅니다.", "error");
     return;
   }
 
   recoverSubmit.disabled = true;
-  recoverMessage.innerText = "";
+  setStatus(recoverMessage, "");
   sendJson("POST", "api/auth/recover", {
     username: document.querySelector("#username").value,
     recoveryCode: document.querySelector("#recovery-code").value,
@@ -22,7 +22,7 @@ recoverForm.addEventListener("submit", (event) => {
   })
     .then((result) => {
       if (!result.ok) {
-        recoverMessage.innerText = result.data.error || "잠시 후 다시 시도해 주세요.";
+        setStatus(recoverMessage, result.data.error || "잠시 후 다시 시도해 주세요.", "error");
         return;
       }
       recoverForm.style.display = "none";
@@ -36,7 +36,7 @@ recoverForm.addEventListener("submit", (event) => {
       );
     })
     .catch(() => {
-      recoverMessage.innerText = "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      setStatus(recoverMessage, "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.", "error");
     })
     .then(() => {
       recoverSubmit.disabled = false;

@@ -32,7 +32,7 @@ function setMode(newMode) {
   for (let el of document.querySelectorAll(".signup-only")) el.style.display = signup ? "" : "none";
   document.querySelector("#nickname").required = signup;
   document.querySelector("#forgot-link").style.display = signup ? "none" : "block";
-  authMessage.innerText = "";
+  setStatus(authMessage, "");
 }
 
 switchLink.addEventListener("click", (event) => {
@@ -48,7 +48,7 @@ form.addEventListener("submit", (event) => {
   };
   if (mode === "signup") body.nickname = document.querySelector("#nickname").value;
   submit.disabled = true;
-  authMessage.innerText = "";
+  setStatus(authMessage, "");
 
   sendJson("POST", `api/auth/${mode}`, body)
     .then((result) => {
@@ -68,10 +68,10 @@ form.addEventListener("submit", (event) => {
         location.href = nextPage();
         return;
       }
-      authMessage.innerText = result.data.error || "잠시 후 다시 시도해 주세요.";
+      setStatus(authMessage, result.data.error || "잠시 후 다시 시도해 주세요.", "error");
     })
     .catch(() => {
-      authMessage.innerText = "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      setStatus(authMessage, "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.", "error");
     })
     .then(() => {
       submit.disabled = false;

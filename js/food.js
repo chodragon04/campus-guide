@@ -286,12 +286,12 @@ function makeReviewForm(target, title, myReview) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (rating === 0) {
-      message.innerText = "별점을 골라 주세요.";
+      setStatus(message, "별점을 골라 주세요.", "error");
       return;
     }
     sendJson("PUT", "api/reviews", { target: target, rating: rating, text: text.value }).then((result) => {
       if (!result.ok) {
-        message.innerText = result.data.error || "저장하지 못했습니다.";
+        setStatus(message, result.data.error || "저장하지 못했습니다.", "error");
         return;
       }
       refreshChips().then(() => openReviews(target, title));

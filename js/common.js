@@ -61,6 +61,15 @@ function courseTime(course) {
   return course.slots.map((slot) => `${slot.day} ${slotTime(slot)}`).join(", ");
 }
 
+// 안내 문구 표시: type은 "success"(✓ 초록) | "error"(! 빨강) | "info"(i 남색). 글자가 비면 지운다
+// 색만으로 구분하지 않도록 아이콘도 함께 (색을 구분하기 어려운 사람도 알 수 있게)
+function setStatus(el, text, type) {
+  el.innerText = text;
+  el.classList.add("msg");
+  el.classList.remove("is-success", "is-error", "is-info");
+  if (text) el.classList.add(`is-${type || "info"}`);
+}
+
 // 필터·탭 버튼의 선택 상태: 화면(active 클래스)과 화면 읽기 프로그램(aria-pressed)에 같이 표시
 function setPressed(button, on) {
   button.classList.toggle("active", on);

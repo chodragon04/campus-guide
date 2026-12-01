@@ -12,8 +12,7 @@ const friendList = document.querySelector("#friend-list");
 let courseNames = new Map(); // 내 시간표의 강좌 ID → 과목명
 
 function showRequestMessage(text, success) {
-  requestMessage.innerText = text;
-  requestMessage.className = success ? "success" : "";
+  setStatus(requestMessage, text, success ? "success" : "error");
 }
 
 // 목록 한 줄: 닉네임(아이디), 설명, 버튼들

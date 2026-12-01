@@ -35,15 +35,16 @@ function saveCourses() {
   }
   sendJson("PUT", "api/timetable", { semester: semester, courseIds: myCourses.map((c) => c.id) }).then((result) => {
     if (!result.ok) {
-      showMessage(result.data.error || "시간표를 저장하지 못했습니다. 다시 시도해 주세요.");
+      showMessage(result.data.error || "시간표를 저장하지 못했습니다. 다시 시도해 주세요.", "error");
       return;
     }
     refreshClassmates(); // 새로 담은 과목을 듣는 친구가 있는지 다시 확인
   });
 }
 
-function showMessage(text) {
-  message.innerText = text;
+// type: "success" | "error" | "info" (공통 setStatus)
+function showMessage(text, type) {
+  setStatus(message, text, type);
 }
 
 // ---------- 담기 / 빼기 ----------
@@ -60,17 +61,17 @@ function overlaps(a, b) {
 
 function addCourse(course) {
   if (myCourses.some((c) => c.id === course.id)) {
-    showMessage(`${course.name}은(는) 이미 담았습니다.`);
+    showMessage(`${course.name}은(는) 이미 담았습니다.`, "info");
     return;
   }
   const conflict = myCourses.find((c) => overlaps(c, course));
   if (conflict) {
-    showMessage(`${conflict.name}과(와) 시간이 겹쳐서 담을 수 없습니다.`);
+    showMessage(`${conflict.name}과(와) 시간이 겹쳐서 담을 수 없습니다.`, "error");
     return;
   }
   myCourses.push(course);
   saveCourses();
-  showMessage(`${course.name}을(를) 담았습니다.`);
+  showMessage(`${course.name}을(를) 담았습니다.`, "success");
   render();
 }
 
@@ -298,7 +299,7 @@ function openSheet(course, opener) {
     remove.addEventListener("click", () => {
       closeSheet();
       removeCourse(course.id);
-      showMessage(`${course.name}을(를) 뺐습니다.`);
+      showMessage(`${course.name}을(를) 뺐습니다.`, "success");
     });
     actions.appendChild(remove);
   }
@@ -387,7 +388,7 @@ loadSemesters()
     if (friendName) startFriendView();
     else startMyView();
   })
-  .catch(() => showMessage("강좌 목록을 불러오지 못했습니다. 새로고침해 주세요."));
+  .catch(() => showMessage("강좌 목록을 불러오지 못했습니다. 새로고침해 주세요.", "error"));
 
 // 학기 고르기 탭 (지난 학기 / 이번 학기 / 다음 학기)과 강좌 수 안내
 function showSemesters(info) {
@@ -426,11 +427,11 @@ function startMyView() {
           if (!moved.ok) return;
           myCourses = moved.data.courses;
           saveLocalCourses(semester, []);
-          showMessage("이 브라우저에 담아 둔 과목을 계정 시간표로 옮겼습니다.");
+          showMessage("이 브라우저에 담아 둔 과목을 계정 시간표로 옮겼습니다.", "success");
         });
       }
     })
-    .catch(() => showMessage("시간표를 불러오지 못했습니다. 새로고침해 주세요."))
+    .catch(() => showMessage("시간표를 불러오지 못했습니다. 새로고침해 주세요.", "error"))
     .then(() => {
       render();
       showSaveInfo();
@@ -445,11 +446,11 @@ function startFriendView() {
   const info = document.querySelector("#save-info");
 
   // 볼 수 없을 때: 빈 시간표 대신 안내만
-  function cannotView(text, link) {
+  function cannotView(text, link, type) {
     timetable.style.display = "none";
     document.querySelector("#list-head").style.display = "none";
     courseList.style.display = "none";
-    showMessage(text);
+    showMessage(text, type || "error");
     if (link) {
       const a = make("a", "", link.text);
       a.href = link.href;
@@ -460,11 +461,11 @@ function startFriendView() {
   getMe()
     .then((me) => {
       if (!me.accounts) {
-        return cannotView("이 주소에서는 친구 시간표를 볼 수 없습니다. https://campus-guide-az3a.onrender.com 에서 이용해 주세요.");
+        return cannotView("이 주소에서는 친구 시간표를 볼 수 없습니다. https://campus-guide-az3a.onrender.com 에서 이용해 주세요.", null, "info");
       }
       if (!me.user) {
         const next = encodeURIComponent(`timetable.html?friend=${friendName}`);
-        return cannotView("친구 시간표는 로그인 후 볼 수 있습니다.", { text: "로그인하기 →", href: `login.html?next=${next}` });
+        return cannotView("친구 시간표는 로그인 후 볼 수 있습니다.", { text: "로그인하기 →", href: `login.html?next=${next}` }, "info");
       }
       if (friendName.toLowerCase() === me.user.username) {
         location.replace("timetable.html"); // 내 아이디면 내 시간표로

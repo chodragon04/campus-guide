@@ -32,12 +32,7 @@
 #request-message {
   min-height: 1.5em;
   margin-top: 6px;
-  color: var(--red);
   font-size: 0.9em;
-}
-
-#request-message.success {
-  color: #2e7d4f;
 }
 
 .friend-list {

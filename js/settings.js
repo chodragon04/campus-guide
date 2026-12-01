@@ -7,8 +7,7 @@ const passwordMessage = document.querySelector("#password-message");
 const passwordSubmit = document.querySelector("#password-submit");
 
 function showPasswordMessage(text, success) {
-  passwordMessage.innerText = text;
-  passwordMessage.className = success ? "success" : "";
+  setStatus(passwordMessage, text, success ? "success" : "error");
 }
 
 passwordForm.addEventListener("submit", (event) => {
@@ -48,16 +47,14 @@ nicknameForm.addEventListener("submit", (event) => {
   sendJson("PUT", "api/auth/nickname", { nickname: nicknameInput.value })
     .then((result) => {
       if (!result.ok) {
-        nicknameMessage.className = "";
-        nicknameMessage.innerText = result.data.error || "닉네임을 저장하지 못했습니다.";
+        setStatus(nicknameMessage, result.data.error || "닉네임을 저장하지 못했습니다.", "error");
         return;
       }
       nicknameInput.value = result.data.nickname;
-      nicknameMessage.className = "success";
-      nicknameMessage.innerText = "닉네임을 저장했습니다.";
+      setStatus(nicknameMessage, "닉네임을 저장했습니다.", "success");
       refreshAuthMenu(); // 헤더 이름도 바꾸기
     })
-    .catch(() => (nicknameMessage.innerText = "서버에 연결하지 못했습니다."));
+    .catch(() => setStatus(nicknameMessage, "서버에 연결하지 못했습니다.", "error"));
 });
 
 // 복구 코드 새로 받기
@@ -68,11 +65,11 @@ recoveryForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const submit = document.querySelector("#recovery-submit");
   submit.disabled = true;
-  recoveryMessage.innerText = "";
+  setStatus(recoveryMessage, "");
   sendJson("POST", "api/auth/recovery-code", { password: document.querySelector("#recovery-password").value })
     .then((result) => {
       if (!result.ok) {
-        recoveryMessage.innerText = result.data.error || "복구 코드를 만들지 못했습니다.";
+        setStatus(recoveryMessage, result.data.error || "복구 코드를 만들지 못했습니다.", "error");
         return;
       }
       recoveryForm.reset();
@@ -83,7 +80,7 @@ recoveryForm.addEventListener("submit", (event) => {
       });
       document.querySelector("#recovery-section").appendChild(box);
     })
-    .catch(() => (recoveryMessage.innerText = "서버에 연결하지 못했습니다."))
+    .catch(() => setStatus(recoveryMessage, "서버에 연결하지 못했습니다.", "error"))
     .then(() => {
       submit.disabled = false;
     });
@@ -105,8 +102,7 @@ getMe().then((me) => {
     nicknameInput.value = me.user.nickname;
     // 닉네임 기능이 생기기 전에 가입한 계정
     if (!me.user.nickname) {
-      nicknameMessage.className = "";
-      nicknameMessage.innerText = "아직 닉네임이 없어요. 친구에게 보일 닉네임을 정해 주세요.";
+      setStatus(nicknameMessage, "아직 닉네임이 없어요. 친구에게 보일 닉네임을 정해 주세요.", "info");
     }
   }
 });

@@ -43,13 +43,7 @@
 #recovery-message,
 #nickname-message {
   min-height: 1.4em;
-  color: var(--red);
   font-size: 0.9em;
-}
-
-#password-message.success,
-#nickname-message.success {
-  color: #2e7d4f;
 }
 
 #password-submit,

@@ -10,14 +10,6 @@
   margin-bottom: 12px;
 }
 
-#search {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #bbb;
-  border-radius: 8px;
-  font-size: 1em;
-}
-
 #result-count {
   margin: 16px 0 8px;
 }
@@ -36,7 +28,7 @@
   gap: 8px;
   padding: 14px 16px;
   border: 1px solid var(--gray-line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: #fff;
 }
 

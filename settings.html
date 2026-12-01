@@ -39,9 +39,9 @@
         <p class="hint">친구 목록과 "함께 듣는 친구"에 이 이름이 보여요. (1~12글자)</p>
         <form id="nickname-form">
           <label for="nickname" class="sr-only">닉네임</label>
-          <input type="text" id="nickname" maxlength="24" placeholder="닉네임" autocomplete="nickname" required>
+          <input type="text" class="input" id="nickname" maxlength="24" placeholder="닉네임" autocomplete="nickname" required>
           <p id="nickname-message" role="status"></p>
-          <button type="submit" id="nickname-submit">닉네임 저장</button>
+          <button type="submit" id="nickname-submit" class="btn big">닉네임 저장</button>
         </form>
       </section>
 
@@ -49,16 +49,16 @@
         <h2>비밀번호 변경</h2>
         <form id="password-form">
           <label for="current-password">현재 비밀번호</label>
-          <input type="password" id="current-password" autocomplete="current-password" required>
+          <input type="password" class="input" id="current-password" autocomplete="current-password" required>
 
           <label for="new-password">새 비밀번호 (8자 이상)</label>
-          <input type="password" id="new-password" autocomplete="new-password" minlength="8" maxlength="64" required>
+          <input type="password" class="input" id="new-password" autocomplete="new-password" minlength="8" maxlength="64" required>
 
           <label for="confirm-password">새 비밀번호 확인</label>
-          <input type="password" id="confirm-password" autocomplete="new-password" required>
+          <input type="password" class="input" id="confirm-password" autocomplete="new-password" required>
 
           <p id="password-message" role="status"></p>
-          <button type="submit" id="password-submit">비밀번호 변경</button>
+          <button type="submit" id="password-submit" class="btn big">비밀번호 변경</button>
         </form>
         <p class="hint">비밀번호를 바꾸면 다른 기기에서는 로그아웃됩니다.</p>
       </section>
@@ -68,9 +68,9 @@
         <p class="hint">비밀번호를 잊었을 때 쓰는 코드예요. 잃어버렸거나 다른 사람이 알게 됐다면 새로 받으세요. 새로 받으면 예전 코드는 쓸 수 없어요.</p>
         <form id="recovery-form">
           <label for="recovery-password">현재 비밀번호</label>
-          <input type="password" id="recovery-password" autocomplete="current-password" required>
+          <input type="password" class="input" id="recovery-password" autocomplete="current-password" required>
           <p id="recovery-message" role="status"></p>
-          <button type="submit" id="recovery-submit">새 복구 코드 받기</button>
+          <button type="submit" id="recovery-submit" class="btn big">새 복구 코드 받기</button>
         </form>
       </section>
     </div>

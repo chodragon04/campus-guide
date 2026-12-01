@@ -117,7 +117,7 @@ function makeFixedCard(cafeteria) {
   }
 
   for (let brand of cafeteria.brands) {
-    const button = make("button", "", `${brand.brand} ${brand.menus.length}`);
+    const button = make("button", "chip", `${brand.brand} ${brand.menus.length}`);
     button.type = "button";
     button.dataset.brand = brand.brand;
     button.addEventListener("click", () => showBrand(brand));
@@ -208,7 +208,7 @@ function openReviews(target, title) {
   // 저장 뒤 다시 그릴 때는 처음 연 버튼을 그대로 기억
   if (!reviewModal.classList.contains("active")) reviewOpener = document.activeElement;
   reviewPanel.innerHTML = "";
-  const close = make("button", "review-close", "×");
+  const close = make("button", "btn-close review-close", "×");
   close.type = "button";
   close.setAttribute("aria-label", "닫기");
   close.addEventListener("click", closeReviews);
@@ -271,7 +271,7 @@ function makeReviewForm(target, title, myReview) {
   paint();
   form.appendChild(starRow);
 
-  const text = make("textarea");
+  const text = make("textarea", "input");
   text.maxLength = 100;
   text.rows = 2;
   text.placeholder = "한줄평 (선택, 100자까지)";
@@ -286,9 +286,9 @@ function makeReviewForm(target, title, myReview) {
   form.appendChild(message);
 
   const actions = make("div", "review-actions");
-  actions.appendChild(make("button", "", myReview ? "수정" : "남기기"));
+  actions.appendChild(make("button", "btn", myReview ? "수정" : "남기기"));
   if (myReview) {
-    const remove = make("button", "secondary", "내 한줄평 삭제");
+    const remove = make("button", "btn secondary", "내 한줄평 삭제");
     remove.type = "button";
     remove.addEventListener("click", () => {
       sendJson("DELETE", `api/reviews?target=${encodeURIComponent(target)}`)

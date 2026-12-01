@@ -92,7 +92,7 @@ function highlightPin(building) {
 // 핀 위 정보 창: CustomOverlay 하나를 만들어 두고 내용과 위치만 바꾼다
 const infoBox = make("div", "map-info");
 const infoBody = make("div", "map-info-body");
-const infoClose = make("button", "map-info-close", "×");
+const infoClose = make("button", "btn-close map-info-close", "×");
 infoClose.setAttribute("aria-label", "닫기");
 infoBox.appendChild(infoClose);
 infoBox.appendChild(infoBody);
@@ -206,7 +206,7 @@ function setupEditMode() {
   log.readOnly = true;
   log.rows = 6;
   panel.appendChild(log);
-  const copy = make("button", "", "좌표 복사");
+  const copy = make("button", "btn secondary", "좌표 복사");
   copy.addEventListener("click", () => {
     navigator.clipboard.writeText(log.value).then(() => (copy.innerText = "복사했습니다"));
   });

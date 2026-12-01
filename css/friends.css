@@ -23,10 +23,7 @@
 
 #friend-id {
   flex-grow: 1;
-  padding: 9px 12px;
-  border: 1px solid #bbb;
-  border-radius: 8px;
-  font-size: 1em;
+  width: auto;
 }
 
 #request-message {
@@ -45,7 +42,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .friend-actions {
@@ -56,27 +53,6 @@
 
 .empty {
   padding: 8px 0;
-}
-
-#friends-area button {
-  padding: 6px 14px;
-  border: 1px solid var(--navy);
-  border-radius: 6px;
-  background-color: var(--navy);
-  color: #fff;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-#friends-area button.secondary {
-  background-color: #fff;
-  color: var(--navy);
-}
-
-#friends-area button.danger {
-  border-color: var(--red);
-  background-color: var(--red);
-  color: #fff;
 }
 
 .friend-id {

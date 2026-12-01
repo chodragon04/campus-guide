@@ -404,7 +404,7 @@ function makeRecoveryCodeBox(code, doneText, onDone) {
   );
   box.appendChild(make("p", "recovery-code", code));
 
-  const copy = make("button", "recovery-copy", "코드 복사");
+  const copy = make("button", "btn secondary big recovery-copy", "코드 복사");
   copy.type = "button";
   copy.addEventListener("click", () => {
     navigator.clipboard.writeText(code).then(() => (copy.innerText = "복사했습니다"));
@@ -418,7 +418,7 @@ function makeRecoveryCodeBox(code, doneText, onDone) {
   label.appendChild(document.createTextNode(" 복구 코드를 저장했습니다"));
   box.appendChild(label);
 
-  const done = make("button", "recovery-done", doneText);
+  const done = make("button", "btn big recovery-done", doneText);
   done.type = "button";
   done.disabled = true;
   check.addEventListener("change", () => (done.disabled = !check.checked));

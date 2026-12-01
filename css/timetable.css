@@ -19,7 +19,7 @@
   flex-direction: column;
   padding: 6px 14px;
   border: 1px solid var(--gray-line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--navy);
   line-height: 1.3;
   text-decoration: none;
@@ -41,7 +41,7 @@
 }
 
 .semester-tab.active span {
-  color: #c3cad8;
+  color: var(--on-navy-sub);
 }
 
 #semester {
@@ -50,14 +50,6 @@
 
 #save-info {
   margin-bottom: 10px;
-}
-
-#course-search {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #bbb;
-  border-radius: 8px;
-  font-size: 1em;
 }
 
 #search-results {
@@ -73,22 +65,7 @@
   align-items: center;
   gap: 12px;
   padding: 8px 4px;
-  border-bottom: 1px solid #eee;
-}
-
-button {
-  padding: 6px 12px;
-  border: 1px solid var(--navy);
-  border-radius: 6px;
-  background-color: #fff;
-  color: var(--navy);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-button:hover {
-  background-color: var(--navy);
-  color: #fff;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 #message {
@@ -126,7 +103,7 @@ button:hover {
 .period {
   align-items: flex-start;
   padding-top: 2px;
-  color: #666;
+  color: var(--gray-text);
   font-size: 0.8em;
 }
 
@@ -134,7 +111,7 @@ button:hover {
   z-index: 1;
   margin: 2px;
   padding: 4px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   font-size: 0.8em;
   line-height: 1.3;
@@ -155,7 +132,7 @@ button:hover {
   align-items: center;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--line-soft);
 }
 
 #content h2 {
@@ -167,7 +144,7 @@ button:hover {
   display: inline-block;
   margin-top: 2px;
   padding: 0 6px;
-  border-radius: 8px;
+  border-radius: var(--radius-pill);
   background-color: rgba(255, 255, 255, 0.7);
   font-size: 0.95em;
   cursor: help;
@@ -196,7 +173,7 @@ button:hover {
   gap: 2px;
   margin: 1px;
   padding: 3px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   font-size: 11px;
   line-height: 1.25;
   cursor: pointer;
@@ -209,7 +186,7 @@ button:hover {
 }
 
 .block-room {
-  color: #444;
+  color: var(--gray-text);
   font-size: 10px;
 }
 
@@ -221,7 +198,7 @@ button:hover {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #2e7d4f;
+  background-color: var(--green);
 }
 
 .sheet-backdrop {
@@ -267,7 +244,7 @@ body.sheet-open {
   height: 4px;
   margin: 0 auto 12px;
   border-radius: 2px;
-  background-color: #ccc;
+  background-color: var(--gray-line);
 }
 
 .course-sheet h2 {
@@ -278,7 +255,7 @@ body.sheet-open {
 
 .sheet-meta {
   margin: 2px 0 8px;
-  color: #555;
+  color: var(--gray-text);
 }
 
 .sheet-rooms {
@@ -295,16 +272,7 @@ body.sheet-open {
   right: 12px;
   width: 44px;
   height: 44px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: #555;
   font-size: 26px;
-}
-
-.sheet-close:hover {
-  background: none;
-  color: var(--navy);
 }
 
 .sheet-actions {
@@ -314,20 +282,5 @@ body.sheet-open {
 }
 
 .sheet-button {
-  display: flex;
   flex: 1;
-  justify-content: center;
-  align-items: center;
-  min-height: 44px;
-  border: 1px solid var(--navy);
-  border-radius: 10px;
-  background-color: var(--navy);
-  color: #fff;
-  font: inherit;
-  text-decoration: none;
-}
-
-.sheet-button.secondary {
-  background-color: #fff;
-  color: var(--navy);
 }

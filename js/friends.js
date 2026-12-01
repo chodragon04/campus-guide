@@ -40,14 +40,14 @@ function makeRow(person, detail, buttons, link) {
 }
 
 function makeButton(text, className, onClick) {
-  const button = make("button", className, text);
+  const button = make("button", className ? `btn ${className}` : "btn", text);
   button.addEventListener("click", onClick);
   return button;
 }
 
 // 삭제처럼 되돌리기 어려운 동작은 한 번 더 눌러야 실행
 function makeConfirmButton(text, confirmText, onConfirm) {
-  const button = make("button", "secondary", text);
+  const button = make("button", "btn secondary", text);
   button.addEventListener("click", () => {
     if (button.dataset.armed) {
       onConfirm();

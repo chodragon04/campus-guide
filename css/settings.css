@@ -30,36 +30,9 @@
   font-weight: bold;
 }
 
-#password-form input,
-#recovery-form input,
-#nickname-form input {
-  padding: 10px 12px;
-  border: 1px solid #bbb;
-  border-radius: 8px;
-  font-size: 1em;
-}
-
 #password-message,
 #recovery-message,
 #nickname-message {
   min-height: 1.4em;
   font-size: 0.9em;
-}
-
-#password-submit,
-#recovery-submit,
-#nickname-submit {
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  background-color: var(--navy);
-  color: #fff;
-  font-size: 1em;
-  cursor: pointer;
-}
-
-#password-submit:disabled,
-#recovery-submit:disabled {
-  opacity: 0.6;
-  cursor: default;
 }

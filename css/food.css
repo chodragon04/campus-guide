@@ -10,7 +10,7 @@
 
 .hint {
   margin-bottom: 12px;
-  color: #666;
+  color: var(--gray-text);
   font-size: 0.9em;
 }
 
@@ -27,20 +27,6 @@
   background-color: #fff;
 }
 
-#day-tabs button {
-  padding: 8px 14px;
-  border: 1px solid var(--navy);
-  border-radius: 20px;
-  background-color: #fff;
-  color: var(--navy);
-  cursor: pointer;
-}
-
-#day-tabs button.active {
-  background-color: var(--navy);
-  color: #fff;
-}
-
 /* 카드를 화면 너비에 맞춰 여러 줄로 배치 */
 .card-grid {
   display: grid;
@@ -51,7 +37,7 @@
 .food-card {
   padding: 16px 20px;
   border: 1px solid var(--gray-line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: #fff;
 }
 
@@ -62,7 +48,7 @@
 
 .meal {
   padding: 8px 0;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--line-soft);
 }
 
 .meal h4 {
@@ -72,7 +58,7 @@
 }
 
 .meal p {
-  color: #333;
+  color: var(--text);
   font-size: 0.95em;
   line-height: 1.5;
 }
@@ -112,10 +98,10 @@
   min-height: 26px;
   margin-left: 8px;
   padding: 1px 8px;
-  border: 1px solid #e0c36a;
-  border-radius: 10px;
-  background-color: #fffaf0;
-  color: #8a6d00;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-pill);
+  background-color: var(--gold-bg);
+  color: var(--gold-text);
   font-size: 0.8em;
   font-weight: normal;
   cursor: pointer;
@@ -123,7 +109,7 @@
 }
 
 .review-chip:hover {
-  background-color: #fff1c9;
+  background-color: var(--gold-bg-hover);
 }
 
 .review-modal {
@@ -148,7 +134,7 @@
   max-height: 85vh;
   overflow-y: auto;
   padding: 20px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background-color: #fff;
 }
 
@@ -166,17 +152,13 @@
 
 .review-close {
   position: absolute;
-  top: 10px;
-  right: 12px;
-  border: none;
-  background: none;
-  font-size: 22px;
-  cursor: pointer;
+  top: 8px;
+  right: 8px;
 }
 
 .review-summary {
   margin-bottom: 10px;
-  color: #8a6d00;
+  color: var(--gold-text);
   font-weight: bold;
 }
 
@@ -186,34 +168,30 @@
   gap: 6px;
   margin-bottom: 14px;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: var(--gray-bg);
 }
 
 .star-input .star {
   border: none;
   background: none;
-  color: #ccc;
+  color: var(--star-off);
   font-size: 26px;
   line-height: 1;
   cursor: pointer;
 }
 
 .star-input .star.on {
-  color: #f2b01e;
+  color: var(--star);
 }
 
 .review-form textarea {
-  padding: 8px;
-  border: 1px solid #bbb;
-  border-radius: 6px;
-  font: inherit;
   resize: vertical;
 }
 
 .review-counter {
   align-self: flex-end;
-  color: #999;
+  color: var(--gray-text);
   font-size: 0.8em;
 }
 
@@ -224,20 +202,6 @@
 .review-actions {
   display: flex;
   gap: 6px;
-}
-
-.review-actions button {
-  padding: 6px 14px;
-  border: 1px solid var(--navy);
-  border-radius: 6px;
-  background-color: var(--navy);
-  color: #fff;
-  cursor: pointer;
-}
-
-.review-actions button.secondary {
-  background-color: #fff;
-  color: var(--navy);
 }
 
 .review-login {
@@ -251,15 +215,15 @@
 
 .review-list li {
   padding: 8px 0;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line-soft);
 }
 
 .review-list li.mine {
-  background-color: #fffaf0;
+  background-color: var(--gold-bg);
 }
 
 .review-stars {
-  color: #f2b01e;
+  color: var(--star);
 }
 
 .review-name {
@@ -267,7 +231,7 @@
 }
 
 .review-date {
-  color: #999;
+  color: var(--gray-text);
   font-size: 0.85em;
 }
 
@@ -285,15 +249,15 @@
 
 #food-nav a {
   padding: 6px 14px;
-  border-radius: 8px;
-  background-color: #eef2f9;
+  border-radius: var(--radius-md);
+  background-color: var(--navy-soft);
   color: var(--navy);
   font-size: 0.9em;
   text-decoration: none;
 }
 
 #food-nav a:hover {
-  background-color: #dbe4f3;
+  background-color: var(--navy-soft-hover);
 }
 
 html {
@@ -310,8 +274,8 @@ html {
   display: none;
   margin-bottom: 8px;
   padding: 8px 12px;
-  border-radius: 8px;
-  background-color: #eef1f6;
+  border-radius: var(--radius-md);
+  background-color: var(--navy-soft);
   border-left: 4px solid var(--red);
   color: var(--navy);
   font-size: 0.95em;
@@ -321,14 +285,14 @@ html {
 .meal-now {
   margin: 0 -10px;
   padding: 8px 10px;
-  border-radius: 8px;
-  background-color: #f8eeee;
+  border-radius: var(--radius-md);
+  background-color: var(--red-soft);
 }
 
 .now-label {
   float: right;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-pill);
   background-color: var(--red);
   color: #fff;
   font-size: 0.75em;
@@ -347,22 +311,6 @@ html {
   margin-bottom: 12px;
 }
 
-.brand-tabs button {
-  padding: 5px 12px;
-  border: 1px solid #ccd5e6;
-  border-radius: 16px;
-  background-color: #fff;
-  color: #333;
-  font-size: 0.9em;
-  cursor: pointer;
-}
-
-.brand-tabs button.active {
-  border-color: var(--navy);
-  background-color: var(--navy);
-  color: #fff;
-}
-
 .menu-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -374,9 +322,9 @@ html {
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px;
-  border: 1px solid #eee;
-  border-radius: 8px;
-  background-color: #fafbfd;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background-color: var(--gray-bg);
 }
 
 .menu-name {
@@ -406,7 +354,7 @@ html {
     overflow-x: auto;
   }
 
-  #day-tabs button {
+  #day-tabs .chip {
     flex-shrink: 0;
   }
 

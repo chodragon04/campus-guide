@@ -128,7 +128,7 @@ function showResults(result) {
     info.appendChild(make("strong", "", course.name));
     info.appendChild(make("span", "meta", ` ${course.dept} · ${course.type} · ${course.credit}학점`));
     info.appendChild(make("p", "meta", `${course.prof || "교수 미정"} · ${courseTime(course)} · ${course.room || "강의실 미정"}`));
-    const button = make("button", "", "담기");
+    const button = make("button", "btn secondary", "담기");
     button.addEventListener("click", () => addCourse(course));
     li.appendChild(info);
     li.appendChild(button);
@@ -264,7 +264,7 @@ function openSheet(course, opener) {
   sheetOpener = opener;
   sheet.innerHTML = "";
   sheet.appendChild(make("div", "sheet-grab"));
-  const close = make("button", "sheet-close", "×");
+  const close = make("button", "btn-close sheet-close", "×");
   close.type = "button";
   close.setAttribute("aria-label", "닫기");
   close.addEventListener("click", closeSheet);
@@ -289,12 +289,12 @@ function openSheet(course, opener) {
   const firstRoom = (course.room || "").split(",")[0].trim();
   const building = firstRoom ? findBuildingByRoom(buildings, firstRoom) : null;
   if (building) {
-    const map = make("a", "sheet-button", "지도에서 보기");
+    const map = make("a", "btn big sheet-button", "지도에서 보기");
     map.href = `map.html?b=${encodeURIComponent(building.id)}`;
     actions.appendChild(map);
   }
   if (!friendName) {
-    const remove = make("button", "sheet-button secondary", "시간표에서 빼기");
+    const remove = make("button", "btn big secondary sheet-button", "시간표에서 빼기");
     remove.type = "button";
     remove.addEventListener("click", () => {
       closeSheet();
@@ -357,7 +357,7 @@ function drawList() {
     }
     li.appendChild(text);
     if (!friendName) {
-      const button = make("button", "", "삭제");
+      const button = make("button", "btn secondary", "삭제");
       button.addEventListener("click", () => removeCourse(course.id));
       li.appendChild(button);
     }

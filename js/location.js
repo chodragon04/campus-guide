@@ -220,7 +220,7 @@ function makeTypeButtons() {
   const types = Object.keys(FACILITY_LABELS).filter((type) => spots.some((s) => s.facility.type === type));
   for (let type of ["all"].concat(types)) {
     const count = type === "all" ? spots.length : spots.filter((s) => s.facility.type === type).length;
-    const button = make("button", "", `${type === "all" ? "전체" : FACILITY_LABELS[type]} ${count}`);
+    const button = make("button", "chip small", `${type === "all" ? "전체" : FACILITY_LABELS[type]} ${count}`);
     setPressed(button, type === nearbyType);
     button.addEventListener("click", () => {
       nearbyType = type;

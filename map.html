@@ -30,22 +30,22 @@
     <div class="filter-row">
       <span class="filter-label">종류</span>
       <div id="category-filters">
-        <button data-category="all" class="active">전체</button>
-        <button data-category="lecture">강의동</button>
-        <button data-category="dorm">생활관</button>
-        <button data-category="student">학생 편의</button>
-        <button data-category="admin">행정·산학</button>
-        <button data-category="etc">기타</button>
+        <button data-category="all" class="chip active">전체</button>
+        <button data-category="lecture" class="chip">강의동</button>
+        <button data-category="dorm" class="chip">생활관</button>
+        <button data-category="student" class="chip">학생 편의</button>
+        <button data-category="admin" class="chip">행정·산학</button>
+        <button data-category="etc" class="chip">기타</button>
       </div>
     </div>
     <div class="filter-row">
       <span class="filter-label">편의시설</span>
       <div id="facility-filters">
-        <button data-facility="cafe">카페</button>
-        <button data-facility="food">식당</button>
-        <button data-facility="store">매점</button>
-        <button data-facility="atm">ATM</button>
-        <button data-facility="print">증명서·복사</button>
+        <button data-facility="cafe" class="chip">카페</button>
+        <button data-facility="food" class="chip">식당</button>
+        <button data-facility="store" class="chip">매점</button>
+        <button data-facility="atm" class="chip">ATM</button>
+        <button data-facility="print" class="chip">증명서·복사</button>
       </div>
     </div>
 
@@ -58,8 +58,8 @@
         <div class="nearby-head">
           <h2>가까운 편의시설</h2>
           <div class="nearby-actions">
-            <button id="recenter">내 위치로</button>
-            <button id="locate">내 위치 보기</button>
+            <button id="recenter" class="btn secondary small">내 위치로</button>
+            <button id="locate" class="btn secondary small">내 위치 보기</button>
           </div>
         </div>
         <p id="nearby-status" class="hint"></p>
@@ -71,7 +71,7 @@
     <!-- 건물 정보 모달: 카카오 지도를 불러오지 못했을 때만 사용 (평소에는 핀 위 정보 창) -->
     <div id="modal-box">
       <div id="modal-contents">
-        <button id="close" aria-label="닫기">&times;</button>
+        <button id="close" class="btn-close" aria-label="닫기">&times;</button>
         <div id="modal-body"></div>
       </div>
     </div>

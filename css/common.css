@@ -10,6 +10,48 @@
   --gray-text: #626666; /* 423 C를 글자용으로 어둡게 (흰 바탕에서 423 C는 흐려서 읽기 어려움) */
   --gray-line: #d4d6d6; /* 423 C 연하게: 테두리 */
   --gray-bg: #f3f4f4;
+
+  /* 로고 색에서 뽑은 보조 색 */
+  --text: #1b1f24; /* 본문 글자 */
+  --navy-hover: #183b7a; /* 남색 버튼에 마우스를 올렸을 때 */
+  --navy-soft: #eef2f9; /* 남색 연한 바탕 (바로가기, 지금 식사) */
+  --navy-soft-hover: #dbe4f3;
+  --on-navy-sub: #c3cad8; /* 남색 바탕 위 흐린 글자 */
+  --red-hover: #8a2b30;
+  --red-soft: #f8eeee; /* 지금 수업·지금 식사 강조 바탕 */
+  --green: #2e7d4f; /* 성공, 함께 듣는 친구 */
+  --line-soft: #eee; /* 목록 줄 사이 */
+  --input-line: #bbb; /* 입력칸 테두리 */
+
+  /* 별점·한줄평 (금색) */
+  --gold-text: #8a6d00;
+  --gold-line: #e0c36a;
+  --gold-bg: #fffaf0;
+  --gold-bg-hover: #fff1c9;
+  --star: #f2b01e;
+  --star-off: #ccc;
+
+  /* 건물 분류 색 (태그 바탕, 지도 핀) */
+  --cat-lecture-bg: #dbe8ff;
+  --cat-dorm-bg: #dff5e1;
+  --cat-student-bg: #fff2c7;
+  --cat-admin-bg: #eadcff;
+  --cat-etc-bg: #eeeeee;
+  --pin-dorm: #2b8553;
+  --pin-student: #d48a00;
+  --pin-admin: #7a4fc4;
+
+  /* 편의시설 테두리 색 */
+  --fac-cafe: #c8a27a;
+  --fac-food: #e39b6b;
+  --fac-bank: #7fa7d9;
+
+  /* 둥근 모서리: 작은 버튼 6 · 카드와 입력칸 8 · 큰 상자 12 · 알약 모양 */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
   --font-body: "Jua", "Malgun Gothic", sans-serif;
   --font-title: "Jua", "Malgun Gothic", sans-serif;
 }
@@ -22,7 +64,7 @@
 
 body {
   font-family: var(--font-body);
-  color: #1b1f24;
+  color: var(--text);
   line-height: 1.6;
 }
 
@@ -58,7 +100,7 @@ select {
   left: 12px;
   z-index: 2000;
   padding: 10px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background-color: #fff;
   color: var(--navy);
   text-decoration: none;
@@ -115,7 +157,7 @@ h3 {
 #menu a {
   margin-left: 12px;
   padding: 7px 5px;
-  color: #c3cad8;
+  color: var(--on-navy-sub);
   text-decoration: none;
 }
 
@@ -167,7 +209,7 @@ h3 {
 }
 
 .msg.is-success {
-  color: #2e7d4f;
+  color: var(--green);
 }
 
 .msg.is-error {
@@ -195,7 +237,7 @@ h3 {
 
 .msg.is-success::before {
   content: "✓";
-  background-color: #2e7d4f;
+  background-color: var(--green);
 }
 
 .msg.is-error::before {
@@ -220,7 +262,7 @@ h3 {
   flex-shrink: 0;
   width: 64px;
   padding-top: 6px;
-  color: #555;
+  color: var(--gray-text);
   font-size: 0.9em;
 }
 
@@ -229,20 +271,6 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.filter-row button {
-  padding: 5px 12px;
-  border: 1px solid var(--navy);
-  border-radius: 20px;
-  background-color: #fff;
-  color: var(--navy);
-  cursor: pointer;
-}
-
-.filter-row button.active {
-  background-color: var(--navy);
-  color: #fff;
 }
 
 /* ---------- 건물 정보 (건물·시설 카드, 지도 정보 창) ---------- */
@@ -270,7 +298,7 @@ h3 {
   min-width: 28px;
   height: 28px;
   padding: 0 6px;
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   background-color: var(--navy);
   color: #fff;
   font-size: 0.85em;
@@ -279,19 +307,19 @@ h3 {
 
 .tag {
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   font-size: 0.75em;
   white-space: nowrap;
 }
 
-.cat-lecture { background-color: #dbe8ff; }
-.cat-dorm { background-color: #dff5e1; }
-.cat-student { background-color: #fff2c7; }
-.cat-admin { background-color: #eadcff; }
-.cat-etc { background-color: #eeeeee; }
+.cat-lecture { background-color: var(--cat-lecture-bg); }
+.cat-dorm { background-color: var(--cat-dorm-bg); }
+.cat-student { background-color: var(--cat-student-bg); }
+.cat-admin { background-color: var(--cat-admin-bg); }
+.cat-etc { background-color: var(--cat-etc-bg); }
 
 .floors {
-  color: #666;
+  color: var(--gray-text);
   font-size: 0.9em;
 }
 
@@ -305,25 +333,25 @@ h3 {
 .fac {
   padding: 2px 8px;
   border: 1px solid var(--gray-line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.8em;
 }
 
-.fac-cafe { border-color: #c8a27a; }
-.fac-food { border-color: #e39b6b; }
+.fac-cafe { border-color: var(--fac-cafe); }
+.fac-food { border-color: var(--fac-food); }
 .fac-atm,
-.fac-bank { border-color: #7fa7d9; }
+.fac-bank { border-color: var(--fac-bank); }
 
 .members summary {
   padding: 5px 0;
-  color: #555;
+  color: var(--gray-text);
   font-size: 0.9em;
   cursor: pointer;
 }
 
 .members p {
   margin-top: 4px;
-  color: #444;
+  color: var(--gray-text);
   font-size: 0.85em;
 }
 
@@ -400,7 +428,7 @@ h3 {
 .auth-button {
   padding: 3px 10px;
   border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   background: none;
   color: #fff;
   font-size: 1em;
@@ -419,7 +447,7 @@ h3 {
 .auth-friends {
   position: relative;
   padding: 7px 0;
-  color: #c3cad8;
+  color: var(--on-navy-sub);
   text-decoration: none;
 }
 
@@ -434,7 +462,7 @@ h3 {
   min-width: 18px;
   margin-left: 4px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
   background-color: var(--red);
   color: #fff;
   font-size: 0.75em;
@@ -445,7 +473,7 @@ h3 {
 
 /* 함께 듣는 친구 */
 .classmates {
-  color: #2e7d4f;
+  color: var(--green);
   font-size: 0.9em;
 }
 
@@ -457,7 +485,7 @@ h3 {
   margin-top: 16px;
   padding: 18px;
   border: 2px solid var(--navy);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background-color: var(--gray-bg);
 }
 
@@ -471,7 +499,7 @@ h3 {
 
 .recovery-code {
   padding: 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background-color: #fff;
   font-family: monospace;
   font-size: 1.4em !important;
@@ -486,23 +514,131 @@ h3 {
   cursor: pointer;
 }
 
-.recovery-copy,
-.recovery-done {
-  padding: 9px;
+/* ---------- 공통 부품: 버튼 · 칩 · 닫기 · 입력칸 ----------
+ * 버튼: .btn (남색) / .btn.secondary (흰 바탕) / .btn.danger (빨강)
+ *       크기 .small (작은 줄 안) · .big (폼 제출, 높이 44px)
+ * 칩:   .chip (알약 모양 고르기 버튼, 고른 것은 .active) · 크기 .small / .big
+ * 닫기: .btn-close (× 버튼, 위치는 각 화면에서)
+ * 입력칸: .input */
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
   border: 1px solid var(--navy);
-  border-radius: 8px;
-  background-color: #fff;
-  color: var(--navy);
-  font-size: 1em;
+  border-radius: var(--radius-sm);
+  background-color: var(--navy);
+  color: #fff;
+  font-size: 0.85em; /* 글 줄 안의 버튼 (폼 제출 버튼은 .big에서 1em) */
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.recovery-done {
+.btn:hover:not(:disabled) {
+  border-color: var(--navy-hover);
+  background-color: var(--navy-hover);
+}
+
+.btn.secondary {
+  border-color: var(--navy);
+  background-color: #fff;
+  color: var(--navy);
+}
+
+.btn.secondary:hover:not(:disabled) {
+  background-color: var(--navy-soft);
+}
+
+/* 켜고 끄는 버튼이 켜졌을 때 (내 위치 보기 → 위치 끄기) */
+.btn.secondary.active,
+.btn.secondary.active:hover {
   background-color: var(--navy);
   color: #fff;
 }
 
-.recovery-done:disabled {
-  opacity: 0.5;
+.btn.danger {
+  border-color: var(--red);
+  background-color: var(--red);
+  color: #fff;
+}
+
+.btn.danger:hover:not(:disabled) {
+  border-color: var(--red-hover);
+  background-color: var(--red-hover);
+}
+
+.btn.small {
+  padding: 5px 10px;
+}
+
+.btn.big {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-size: 1em;
+}
+
+.btn:disabled {
+  opacity: 0.6;
   cursor: default;
+}
+
+.chip {
+  padding: 5px 12px;
+  border: 1px solid var(--navy);
+  border-radius: var(--radius-pill);
+  background-color: #fff;
+  color: var(--navy);
+  font-size: 0.85em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background-color: var(--navy-soft);
+}
+
+.chip.active {
+  background-color: var(--navy);
+  color: #fff;
+}
+
+.chip.small {
+  padding: 3px 9px;
+  font-size: 0.8em;
+}
+
+.chip.big {
+  padding: 8px 14px;
+}
+
+.btn-close {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--gray-text);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-close:hover {
+  background-color: var(--gray-bg);
+  color: var(--navy);
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--input-line);
+  border-radius: var(--radius-md);
+  font-size: 1em;
 }

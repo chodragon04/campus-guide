@@ -20,7 +20,8 @@ if (process.env.MONGODB_URI) {
   try {
     db = await connectDb(process.env.MONGODB_URI);
     console.log("MongoDB 연결됨");
-    await seedDemoData(db).catch((err) => console.error(`초기 데이터를 넣지 못했습니다: ${err.message}`));
+    // 초기 데이터는 서버가 요청을 받기 시작한 뒤 따로 넣는다 (한줄평이 많아 시작이 늦어지지 않게)
+    seedDemoData(db).catch((err) => console.error(`초기 데이터를 넣지 못했습니다: ${err.message}`));
   } catch (err) {
     console.error(`MongoDB 연결 실패: ${err.message} (회원 기능 없이 실행)`);
   }

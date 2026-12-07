@@ -84,10 +84,18 @@ export function requireLogin(req, res, next) {
   next();
 }
 
+// 초기 데이터로 만든 시험용 계정(test, test2)은 누구나 쓰는 계정이라 비밀번호·닉네임을 바꾸지 못하게 한다
+// (누군가 바꿔 버리면 다른 사람이 로그인하지 못하므로)
+const DEMO_LOCKED = "시험용 계정은 비밀번호·복구 코드·닉네임을 바꿀 수 없습니다.";
+
 const ADMIN_USERNAMES = (process.env.ADMIN_USERNAMES || "admin")
   .split(",")
   .map((name) => name.trim().toLowerCase())
   .filter(Boolean);
+
+export function adminUsernames() {
+  return [...ADMIN_USERNAMES];
+}
 
 export function isAdmin(username) {
   return Boolean(username) && ADMIN_USERNAMES.includes(username);
@@ -220,6 +228,7 @@ export function authRouter(db) {
       const currentPassword = String(req.body.currentPassword || "");
       const newPassword = String(req.body.newPassword || "");
       const user = await db.users.findOne({ _id: req.session.userId });
+      if (user && user.demo) return res.status(403).json({ error: DEMO_LOCKED });
       if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
         return res.status(401).json({ error: "현재 비밀번호가 맞지 않습니다." });
       }
@@ -282,6 +291,7 @@ export function authRouter(db) {
   router.post("/recovery-code", limiter, requireLogin, async (req, res, next) => {
     try {
       const user = await db.users.findOne({ _id: req.session.userId });
+      if (user && user.demo) return res.status(403).json({ error: DEMO_LOCKED });
       if (!user || !(await bcrypt.compare(String(req.body.password || ""), user.passwordHash))) {
         return res.status(401).json({ error: "비밀번호가 맞지 않습니다." });
       }
@@ -299,6 +309,8 @@ export function authRouter(db) {
       const nickname = cleanNickname(req.body.nickname);
       const nicknameError = checkNickname(nickname);
       if (nicknameError) return res.status(400).json({ error: nicknameError });
+      const user = await db.users.findOne({ _id: req.session.userId });
+      if (user && user.demo) return res.status(403).json({ error: DEMO_LOCKED });
       await db.users.updateOne({ _id: req.session.userId }, { $set: { nickname: nickname } });
       res.json({ nickname: nickname });
     } catch (err) {

@@ -7,9 +7,11 @@
 //  - MONGODB_URI: MongoDB 접속 주소. 없으면 회원 기능 없이 실행
 //  - SESSION_SECRET: 로그인 쿠키 서명용 비밀값 (긴 무작위 문자열)
 //  - PORT: Render가 알려 주는 포트
+//  - TEST_PASSWORD: (선택) 초기 데이터로 만드는 test·test2 계정 비밀번호, 없으면 test1234
 
 import { connectDb } from "./server/db.js";
 import { createApp } from "./server/app.js";
+import { seedDemoData } from "./server/seed.js";
 
 const PORT = process.env.PORT || 3000;
 
@@ -18,6 +20,7 @@ if (process.env.MONGODB_URI) {
   try {
     db = await connectDb(process.env.MONGODB_URI);
     console.log("MongoDB 연결됨");
+    await seedDemoData(db).catch((err) => console.error(`초기 데이터를 넣지 못했습니다: ${err.message}`));
   } catch (err) {
     console.error(`MongoDB 연결 실패: ${err.message} (회원 기능 없이 실행)`);
   }

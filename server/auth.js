@@ -3,6 +3,8 @@
 //  - 로그인 상태는 세션(쿠키에는 세션 ID만, 내용은 DB에 저장)으로 유지
 //  - 같은 IP에서 짧은 시간에 너무 많이 시도하면 잠시 막음
 //  - 비밀번호를 잊었을 때는 가입 때 받은 복구 코드로 재설정 (이메일 없이)
+//  - 관리자: 아이디가 ADMIN_USERNAMES(환경 변수, 쉼표로 여러 개, 기본 "admin")에 있는 계정
+//    관리자 아이디로는 새로 가입할 수 없다 (DB가 비었을 때 아무나 관리자 아이디를 먼저 차지하지 못하게)
 import crypto from "node:crypto";
 import express from "express";
 import bcrypt from "bcryptjs";
@@ -82,6 +84,22 @@ export function requireLogin(req, res, next) {
   next();
 }
 
+const ADMIN_USERNAMES = (process.env.ADMIN_USERNAMES || "admin")
+  .split(",")
+  .map((name) => name.trim().toLowerCase())
+  .filter(Boolean);
+
+export function isAdmin(username) {
+  return Boolean(username) && ADMIN_USERNAMES.includes(username);
+}
+
+// 관리자만 쓸 수 있는 API 앞에 붙이는 검사
+export function requireAdmin(req, res, next) {
+  if (!req.session.userId) return res.status(401).json({ error: "로그인이 필요합니다." });
+  if (!isAdmin(req.session.username)) return res.status(403).json({ error: "관리자만 할 수 있습니다." });
+  next();
+}
+
 // 로그인 성공: 세션 ID를 새로 만들어(세션 고정 공격 방지) 사용자 정보를 담는다
 function startSession(req, user) {
   return new Promise((resolve, reject) => {
@@ -116,7 +134,7 @@ export function authRouter(db) {
   });
 
   // 지금 로그인한 사람 (accounts: 회원 기능을 쓸 수 있는 서버인지)
-  // user.friendRequests: 받은 친구 신청 수 (헤더 알림용)
+  // user.friendRequests: 받은 친구 신청 수 (헤더 알림용), user.admin: 관리자 계정인지
   router.get("/me", async (req, res, next) => {
     try {
       if (!db || !req.session.userId) return res.json({ accounts: Boolean(db), user: null });
@@ -124,7 +142,12 @@ export function authRouter(db) {
       const received = await db.friendships.find({ to: req.session.userId, status: "pending" }).toArray();
       res.json({
         accounts: Boolean(db),
-        user: { username: req.session.username, nickname: (user && user.nickname) || "", friendRequests: received.length },
+        user: {
+          username: req.session.username,
+          nickname: (user && user.nickname) || "",
+          friendRequests: received.length,
+          admin: isAdmin(req.session.username),
+        },
       });
     } catch (err) {
       next(err);
@@ -147,6 +170,8 @@ export function authRouter(db) {
       if (badPassword(password)) {
         return res.status(400).json({ error: `비밀번호는 ${PASSWORD_MIN}~${PASSWORD_MAX}자입니다. (한글은 24자까지)` });
       }
+      // 관리자 아이디는 가입으로 만들 수 없음 (이미 있는 아이디와 같은 안내)
+      if (isAdmin(username)) return res.status(409).json({ error: "이미 사용 중인 아이디입니다." });
       const nickname = cleanNickname(req.body.nickname);
       const nicknameError = checkNickname(nickname);
       if (nicknameError) return res.status(400).json({ error: nicknameError });

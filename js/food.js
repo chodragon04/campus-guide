@@ -225,6 +225,8 @@ function openReviews(target, title) {
     .then(([data, me]) => {
       body.innerText = "";
       body.appendChild(make("p", "review-summary", data.count ? `★ ${data.avg.toFixed(1)} (${data.count}명)` : "아직 한줄평이 없어요."));
+      const admin = Boolean(me.user && me.user.admin);
+      if (admin) body.appendChild(make("p", "review-admin-note", "관리자: 부적절한 한줄평은 \"삭제\"로 지울 수 있어요."));
       if (me.user) body.appendChild(makeReviewForm(target, title, data.myReview));
       else {
         const login = make("a", "", "로그인하면 별점과 한줄평을 남길 수 있어요 →");
@@ -238,6 +240,7 @@ function openReviews(target, title) {
         head.appendChild(make("span", "review-stars", stars(review.rating)));
         head.appendChild(make("span", "review-name", ` ${review.nickname}${review.mine ? " (나)" : ""}`));
         head.appendChild(make("span", "review-date", ` · ${new Date(review.updatedAt).toLocaleDateString("ko-KR")}`));
+        if (admin && review.id && !review.mine) head.appendChild(makeAdminDelete(review, target, title));
         li.appendChild(head);
         if (review.text) li.appendChild(make("p", "review-text", review.text)); // innerText라 코드도 글자로만 보임
         list.appendChild(li);
@@ -245,6 +248,36 @@ function openReviews(target, title) {
       body.appendChild(list);
     })
     .catch(() => (body.innerText = "한줄평을 불러오지 못했습니다."));
+}
+
+// 관리자: 다른 사람의 한줄평 삭제 (실수로 지우지 않게 한 번 더 눌러야 실행)
+function makeAdminDelete(review, target, title) {
+  const button = make("button", "btn secondary small review-delete", "삭제");
+  button.type = "button";
+  button.setAttribute("aria-label", `${review.nickname}님의 한줄평 삭제`);
+  button.addEventListener("click", () => {
+    if (!button.dataset.armed) {
+      button.dataset.armed = "1";
+      button.innerText = "정말 삭제";
+      button.classList.add("danger");
+      setTimeout(() => {
+        delete button.dataset.armed;
+        button.innerText = "삭제";
+        button.classList.remove("danger");
+      }, 3000);
+      return;
+    }
+    button.disabled = true;
+    sendJson("DELETE", `api/reviews/${encodeURIComponent(review.id)}`).then((result) => {
+      if (!result.ok) {
+        button.disabled = false;
+        button.innerText = (result.data && result.data.error) || "지우지 못했습니다";
+        return;
+      }
+      refreshChips().then(() => openReviews(target, title));
+    });
+  });
+  return button;
 }
 
 // 별점(1~5)과 한줄평 입력. 이미 남겼으면 그 내용으로 채워 수정

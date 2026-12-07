@@ -5,10 +5,11 @@
 //  - 한 사람은 한 대상에 한줄평 하나 (다시 쓰면 수정)
 //  - 누구나 볼 수 있고, 쓰기·지우기는 로그인한 사람만
 //  - 작성자는 닉네임으로만 보여 준다 (아이디는 공개하지 않음)
+//  - 관리자는 부적절한 한줄평을 누구 것이든 지울 수 있다 (목록에 한줄평 id가 함께 옴)
 import crypto from "node:crypto";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
-import { requireLogin, cleanNickname } from "./auth.js";
+import { requireLogin, requireAdmin, isAdmin, cleanNickname } from "./auth.js";
 import { readData } from "./data.js";
 
 const TEXT_MAX = 100;
@@ -80,6 +81,7 @@ export function reviewsRouter(db) {
       reviews.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
 
       const me = req.session.userId;
+      const admin = isAdmin(req.session.username);
       const list = [];
       for (let review of reviews.slice(0, LIST_MAX)) {
         const writer = await db.users.findOne({ _id: review.userId });
@@ -90,6 +92,7 @@ export function reviewsRouter(db) {
           text: review.text,
           updatedAt: review.updatedAt,
           mine: review.userId === me,
+          ...(admin ? { id: review._id } : {}), // 관리자에게만: 지울 때 쓰는 한줄평 id
         });
       }
       const mine = reviews.find((r) => r.userId === me);
@@ -138,6 +141,20 @@ export function reviewsRouter(db) {
       const target = String(req.query.target || "");
       const result = await db.reviews.deleteOne({ target: target, userId: req.session.userId });
       if (!result.deletedCount) return res.status(404).json({ error: "남긴 한줄평이 없습니다." });
+      res.json({ result: "deleted" });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // 관리자: 다른 사람의 한줄평 지우기 /api/reviews/:id
+  router.delete("/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const id = String(req.params.id).slice(0, 64);
+      const review = await db.reviews.findOne({ _id: id });
+      if (!review) return res.status(404).json({ error: "없는 한줄평입니다." });
+      await db.reviews.deleteOne({ _id: id });
+      console.log(`[관리자] ${req.session.username}: 한줄평 삭제 ${review.target}`);
       res.json({ result: "deleted" });
     } catch (err) {
       next(err);

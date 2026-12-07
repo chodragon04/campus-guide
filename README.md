@@ -34,6 +34,32 @@
 | `recover.html` | 비밀번호 찾기: 아이디 + 복구 코드로 새 비밀번호 설정 |
 | `friends.html` | 친구 신청 보내기(아이디), 받은 신청 수락·거절, 보낸 신청 취소, 친구 목록과 함께 듣는 수업, 친구 삭제 |
 
+## 화면
+
+PC(1440×900)와 휴대폰(iPhone 14 Pro) 화면. 시험용 계정·관리자 계정으로 실제 사이트에서 캡처했다.
+
+### PC
+
+<table>
+<tr><td align="center"><img src="docs/screenshots/ko-pc-01-home.png" width="420" alt="홈 (오늘 수업·지금 식사)"><br>홈 (오늘 수업·지금 식사)</td><td align="center"><img src="docs/screenshots/ko-pc-02-map.png" width="420" alt="캠퍼스 지도 (핀 위 건물 정보 창)"><br>캠퍼스 지도 (핀 위 건물 정보 창)</td></tr>
+<tr><td align="center"><img src="docs/screenshots/ko-pc-04-buildings.png" width="420" alt="건물·시설 검색 ("카페")"><br>건물·시설 검색 ("카페")</td><td align="center"><img src="docs/screenshots/ko-pc-05-food.png" width="420" alt="학식"><br>학식</td></tr>
+<tr><td align="center"><img src="docs/screenshots/ko-pc-06-review-admin.png" width="420" alt="학식 별점·한줄평 (관리자 삭제 버튼)"><br>학식 별점·한줄평 (관리자 삭제 버튼)</td><td align="center"><img src="docs/screenshots/ko-pc-07-timetable.png" width="420" alt="시간표와 강좌 검색"><br>시간표와 강좌 검색</td></tr>
+<tr><td align="center"><img src="docs/screenshots/ko-pc-08-friends.png" width="420" alt="친구 목록·함께 듣는 수업"><br>친구 목록·함께 듣는 수업</td><td align="center"><img src="docs/screenshots/ko-pc-08-friend-timetable.png" width="420" alt="친구 시간표 (읽기 전용)"><br>친구 시간표 (읽기 전용)</td></tr>
+</table>
+
+### 휴대폰
+
+<table>
+<tr><td align="center"><img src="docs/screenshots/ko-mo-01-home.png" width="190" alt="홈"><br>홈</td><td align="center"><img src="docs/screenshots/ko-mo-02-map.png" width="190" alt="지도·필터 한 줄"><br>지도·필터 한 줄</td><td align="center"><img src="docs/screenshots/ko-mo-03-nearby.png" width="190" alt="가까운 편의시설"><br>가까운 편의시설</td><td align="center"><img src="docs/screenshots/ko-mo-04-buildings.png" width="190" alt="건물 필터 펼침"><br>건물 필터 펼침</td></tr>
+<tr><td align="center"><img src="docs/screenshots/ko-mo-05-menu.png" width="190" alt="학생식당 메뉴판"><br>학생식당 메뉴판</td><td align="center"><img src="docs/screenshots/ko-mo-07-timetable.png" width="190" alt="압축 시간표·상세 창"><br>압축 시간표·상세 창</td><td align="center"><img src="docs/screenshots/ko-mo-09-recovery.png" width="190" alt="가입 후 복구 코드"><br>가입 후 복구 코드</td></tr>
+</table>
+
+### 영어 화면
+
+<table>
+<tr><td align="center"><img src="docs/screenshots/en-pc-e1-home.png" width="330" alt="Home (PC)"><br>Home (PC)</td><td align="center"><img src="docs/screenshots/en-pc-e2-timetable.png" width="330" alt="Timetable (PC)"><br>Timetable (PC)</td><td align="center"><img src="docs/screenshots/en-mo-e3-dining.png" width="150" alt="Dining (휴대폰)"><br>Dining (휴대폰)</td></tr>
+</table>
+
 ## 영어 화면
 
 헤더의 **EN** 버튼(영어 화면에서는 **한국어**)으로 언어를 바꾼다. 고른 언어는 이 브라우저에 기억하고, 주소에 `?lang=en`·`?lang=ko`를 붙여도 된다. 처음 열면 한국어.
@@ -188,6 +214,7 @@ server.js Express 서버 시작 (DB 연결)
 server/   Express 앱, 회원·관리자·시간표·친구·한줄평 API, DB 연결, 초기 데이터(seed.js)
 .github/ GitHub Actions 설정
 images/  이미지
+docs/screenshots/ README 화면 캡처
 ```
 
 ## AI 활용 기록

@@ -20,12 +20,12 @@ function showRequestMessage(text, success) {
 function makeRow(person, detail, buttons, link) {
   const li = make("li", "friend-row");
   const info = make("div", "friend-info");
-  const name = make("strong", "", displayName(person));
-  if (person.nickname) name.appendChild(make("span", "friend-id", ` (${person.username})`));
+  const name = makeRaw("strong", "", displayName(person)); // 닉네임은 번역하지 않음
+  if (person.nickname) name.appendChild(makeRaw("span", "friend-id", ` (${person.username})`));
   if (link) {
     const a = make("a", "friend-link");
     a.href = link;
-    a.title = `${displayName(person)}님의 시간표 보기`;
+    a.title = t("{name}님의 시간표 보기", { name: displayName(person) });
     a.appendChild(name);
     info.appendChild(a);
   } else {
@@ -54,11 +54,11 @@ function makeConfirmButton(text, confirmText, onConfirm) {
       return;
     }
     button.dataset.armed = "1";
-    button.innerText = confirmText;
+    button.innerText = t(confirmText);
     button.classList.add("danger");
     setTimeout(() => {
       delete button.dataset.armed;
-      button.innerText = text;
+      button.innerText = t(text);
       button.classList.remove("danger");
     }, 3000);
   });
@@ -104,7 +104,7 @@ function render(data) {
   friendList.innerHTML = "";
   for (let friend of data.friends) {
     const shared = friend.sharedCourseIds.map((id) => courseNames.get(id)).filter(Boolean);
-    const detail = shared.length > 0 ? `함께 듣는 수업: ${shared.join(", ")}` : "함께 듣는 수업이 없습니다.";
+    const detail = shared.length > 0 ? t("함께 듣는 수업: {list}", { list: shared.join(", ") }) : "함께 듣는 수업이 없습니다.";
     friendList.appendChild(
       makeRow(
         friend,
@@ -115,7 +115,7 @@ function render(data) {
     );
   }
   if (data.friends.length === 0) friendList.appendChild(emptyRow("아직 친구가 없습니다. 위에서 친구 아이디로 신청해 보세요."));
-  document.querySelector("#friend-count").innerText = `(${data.friends.length}명)`;
+  document.querySelector("#friend-count").innerText = t("({count}명)", { count: data.friends.length });
 }
 
 // 수락·거절하면 헤더의 받은 신청 숫자도 바로 맞춘다
@@ -152,9 +152,9 @@ requestForm.addEventListener("submit", (event) => {
     }
     friendIdInput.value = "";
     if (result.data.result === "accepted") {
-      showRequestMessage(`${result.data.username}님도 신청해 둔 상태라 바로 친구가 되었습니다.`, true);
+      showRequestMessage(t("{name}님도 신청해 둔 상태라 바로 친구가 되었습니다.", { name: result.data.username }), true);
     } else {
-      showRequestMessage(`${result.data.username}님에게 친구 신청을 보냈습니다.`, true);
+      showRequestMessage(t("{name}님에게 친구 신청을 보냈습니다.", { name: result.data.username }), true);
     }
     loadFriends();
   });
@@ -169,7 +169,7 @@ getMe().then((me) => {
   }
   if (!me.user) {
     friendsArea.style.display = "none";
-    friendsStatus.innerText = "친구 기능은 로그인 후 사용할 수 있습니다. ";
+    friendsStatus.innerText = t("친구 기능은 로그인 후 사용할 수 있습니다. ");
     const login = make("a", "", "로그인하기 →");
     login.href = "login.html?next=friends.html";
     friendsStatus.appendChild(login);
@@ -178,7 +178,7 @@ getMe().then((me) => {
   // 함께 듣는 수업 이름을 보여 주려고 내 시간표도 불러온다
   loadMyCourses()
     .then((result) => {
-      courseNames = new Map(result.courses.map((c) => [c.id, c.name]));
+      courseNames = new Map(result.courses.map((c) => [c.id, courseName(c)]));
     })
     .catch(() => {})
     .then(loadFriends);

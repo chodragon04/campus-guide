@@ -54,10 +54,10 @@ function makeDormCard(cafeteria, date) {
     }
     const heading = make("h4", "", meal.name);
     // 대상: "dorm-kb|2026-11-17|중식"
-    const title = `${cafeteria.name} · ${Number(date.slice(5, 7))}/${Number(date.slice(8))} ${meal.name}`;
+    const title = `${t(cafeteria.name)} · ${Number(date.slice(5, 7))}/${Number(date.slice(8))} ${t(meal.name)}`;
     addReviewChip(heading, `${cafeteria.id}|${date}|${meal.name}`, title);
     box.appendChild(heading);
-    box.appendChild(make("p", "", meal.items.join(", ")));
+    box.appendChild(makeFoodText("p", "", meal.items.join(", "))); // 영어 화면: 로마자도 함께
     card.appendChild(box);
   }
   return card;
@@ -83,9 +83,8 @@ function showNowMeal(date) {
   box.innerText = "";
   box.style.display = current ? "block" : "none";
   if (!current) return;
-  box.innerText = current.now
-    ? `지금은 ${current.meal.name} 시간이에요 (${current.meal.text})`
-    : `다음 식사는 ${current.meal.name}이에요 (${current.meal.text})`;
+  const vars = { meal: t(current.meal.name), time: current.meal.text };
+  box.innerText = current.now ? t("지금은 {meal} 시간이에요 ({time})", vars) : t("다음 식사는 {meal}이에요 ({time})", vars);
 }
 
 for (let tab of tabs) {
@@ -95,6 +94,12 @@ for (let tab of tabs) {
 }
 
 // ---------- 학생식당 ----------
+
+// 브랜드 이름 로마자는 이름처럼 첫 글자를 대문자로: 바비든든 → Babideundeun
+function brandRoman(name) {
+  const roman = romanize(name);
+  return roman.charAt(0).toUpperCase() + roman.slice(1);
+}
 
 // 브랜드 버튼으로 고르고, 고른 브랜드의 메뉴를 카드 격자로 보여 준다
 function makeFixedCard(cafeteria) {
@@ -117,7 +122,9 @@ function makeFixedCard(cafeteria) {
   }
 
   for (let brand of cafeteria.brands) {
-    const button = make("button", "chip", `${brand.brand} ${brand.menus.length}`);
+    // 영어 화면: 브랜드 이름은 로마자 (한글 이름은 마우스를 올리면)
+    const button = make("button", "chip", `${EN_MODE ? brandRoman(brand.brand) : brand.brand} ${brand.menus.length}`);
+    if (EN_MODE) button.title = brand.brand;
     button.type = "button";
     button.dataset.brand = brand.brand;
     button.addEventListener("click", () => showBrand(brand));
@@ -130,11 +137,12 @@ function makeFixedCard(cafeteria) {
 // 메뉴 하나: 이름, 가격, 별점 버튼
 function makeMenuItem(cafeteria, brand, menu) {
   const item = make("div", "menu-item");
-  item.appendChild(make("p", "menu-name", menu.name));
+  item.appendChild(makeFoodText("p", "menu-name", menu.name));
   const bottom = make("div", "menu-bottom");
-  bottom.appendChild(make("span", "price", menu.price ? `${menu.price.toLocaleString()}원` : ""));
+  bottom.appendChild(make("span", "price", menu.price ? priceText(menu.price) : ""));
   // 대상: "st-table|바비든든|치킨마요덮밥"
-  addReviewChip(bottom, `${cafeteria.id}|${brand.brand}|${menu.name}`, `${cafeteria.name} · ${brand.brand} · ${menu.name}`);
+  const brandName = EN_MODE ? brandRoman(brand.brand) : brand.brand;
+  addReviewChip(bottom, `${cafeteria.id}|${brand.brand}|${menu.name}`, `${cafeteria.name} · ${brandName} · ${menu.name}`);
   item.appendChild(bottom);
   return item;
 }
@@ -147,7 +155,7 @@ function stars(rating) {
 
 function chipText(target) {
   const s = reviewSummary[target];
-  return s ? `★ ${s.avg.toFixed(1)} · ${s.count}` : "☆ 평가하기";
+  return s ? `★ ${s.avg.toFixed(1)} · ${s.count}` : t("☆ 평가하기");
 }
 
 // 식사·메뉴 이름 옆에 붙는 별점 버튼 (누르면 한줄평 창)
@@ -155,7 +163,7 @@ function addReviewChip(parent, target, title) {
   if (!reviewSummary) return;
   const chip = make("button", "review-chip", chipText(target));
   chip.type = "button";
-  chip.title = "별점·한줄평 보기";
+  chip.title = t("별점·한줄평 보기");
   chip.addEventListener("click", (event) => {
     event.preventDefault();
     openReviews(target, title);
@@ -210,7 +218,7 @@ function openReviews(target, title) {
   reviewPanel.innerHTML = "";
   const close = make("button", "btn-close review-close", "×");
   close.type = "button";
-  close.setAttribute("aria-label", "닫기");
+  close.setAttribute("aria-label", t("닫기"));
   close.addEventListener("click", closeReviews);
   reviewPanel.appendChild(close);
   const heading = make("h3", "", title);
@@ -224,7 +232,9 @@ function openReviews(target, title) {
   Promise.all([fetch(`api/reviews?target=${encodeURIComponent(target)}`).then((res) => res.json()), getMe()])
     .then(([data, me]) => {
       body.innerText = "";
-      body.appendChild(make("p", "review-summary", data.count ? `★ ${data.avg.toFixed(1)} (${data.count}명)` : "아직 한줄평이 없어요."));
+      body.appendChild(
+        make("p", "review-summary", data.count ? t("★ {avg} ({count}명)", { avg: data.avg.toFixed(1), count: data.count }) : "아직 한줄평이 없어요.")
+      );
       const admin = Boolean(me.user && me.user.admin);
       if (admin) body.appendChild(make("p", "review-admin-note", "관리자: 부적절한 한줄평은 \"삭제\"로 지울 수 있어요."));
       if (me.user) body.appendChild(makeReviewForm(target, title, data.myReview));
@@ -238,31 +248,31 @@ function openReviews(target, title) {
         const li = make("li", review.mine ? "mine" : "");
         const head = make("p", "review-head");
         head.appendChild(make("span", "review-stars", stars(review.rating)));
-        head.appendChild(make("span", "review-name", ` ${review.nickname}${review.mine ? " (나)" : ""}`));
-        head.appendChild(make("span", "review-date", ` · ${new Date(review.updatedAt).toLocaleDateString("ko-KR")}`));
+        head.appendChild(makeRaw("span", "review-name", ` ${review.nickname}${review.mine ? t(" (나)") : ""}`));
+        head.appendChild(make("span", "review-date", ` · ${formatDate(review.updatedAt)}`));
         if (admin && review.id && !review.mine) head.appendChild(makeAdminDelete(review, target, title));
         li.appendChild(head);
-        if (review.text) li.appendChild(make("p", "review-text", review.text)); // innerText라 코드도 글자로만 보임
+        if (review.text) li.appendChild(makeRaw("p", "review-text", review.text)); // innerText라 코드도 글자로만 보임, 번역하지 않음
         list.appendChild(li);
       }
       body.appendChild(list);
     })
-    .catch(() => (body.innerText = "한줄평을 불러오지 못했습니다."));
+    .catch(() => (body.innerText = t("한줄평을 불러오지 못했습니다.")));
 }
 
 // 관리자: 다른 사람의 한줄평 삭제 (실수로 지우지 않게 한 번 더 눌러야 실행)
 function makeAdminDelete(review, target, title) {
   const button = make("button", "btn secondary small review-delete", "삭제");
   button.type = "button";
-  button.setAttribute("aria-label", `${review.nickname}님의 한줄평 삭제`);
+  button.setAttribute("aria-label", t("{name}님의 한줄평 삭제", { name: review.nickname }));
   button.addEventListener("click", () => {
     if (!button.dataset.armed) {
       button.dataset.armed = "1";
-      button.innerText = "정말 삭제";
+      button.innerText = t("정말 삭제");
       button.classList.add("danger");
       setTimeout(() => {
         delete button.dataset.armed;
-        button.innerText = "삭제";
+        button.innerText = t("삭제");
         button.classList.remove("danger");
       }, 3000);
       return;
@@ -271,7 +281,7 @@ function makeAdminDelete(review, target, title) {
     sendJson("DELETE", `api/reviews/${encodeURIComponent(review.id)}`).then((result) => {
       if (!result.ok) {
         button.disabled = false;
-        button.innerText = (result.data && result.data.error) || "지우지 못했습니다";
+        button.innerText = t((result.data && result.data.error) || "지우지 못했습니다");
         return;
       }
       refreshChips().then(() => openReviews(target, title));
@@ -290,7 +300,7 @@ function makeReviewForm(target, title, myReview) {
   for (let n = 1; n <= 5; n++) {
     const star = make("button", "star", "★");
     star.type = "button";
-    star.setAttribute("aria-label", `별점 ${n}점`);
+    star.setAttribute("aria-label", t("별점 {n}점", { n: n }));
     star.addEventListener("click", () => {
       rating = n;
       paint();
@@ -307,7 +317,7 @@ function makeReviewForm(target, title, myReview) {
   const text = make("textarea", "input");
   text.maxLength = 100;
   text.rows = 2;
-  text.placeholder = "한줄평 (선택, 100자까지)";
+  text.placeholder = t("한줄평 (선택, 100자까지)");
   text.value = myReview ? myReview.text : "";
   const counter = make("span", "review-counter", `${text.value.length}/100`);
   text.addEventListener("input", () => (counter.innerText = `${text.value.length}/100`));
@@ -357,7 +367,12 @@ function makeWeeklyCard(cafeteria) {
     card.appendChild(make("p", "notice", "식단 정보를 가져오지 못했습니다."));
     return card;
   }
-  card.appendChild(make("p", "", `${cafeteria.title} (${cafeteria.uploaded})`));
+  // "12월 2주 식단표" → "Week 2 of December menu"
+  const week = cafeteria.title.match(/(\d+)월\s*(\d+)주/);
+  const title = EN_MODE && week
+    ? `${new Date(2000, Number(week[1]) - 1, 1).toLocaleString("en-US", { month: "long" })} week ${week[2]} menu`
+    : cafeteria.title;
+  card.appendChild(make("p", "", `${title} (${cafeteria.uploaded})`));
   const a = make("a");
   a.href = cafeteria.link;
   a.target = "_blank";
@@ -418,7 +433,7 @@ Promise.all([fetchJson("api/food", "data/food.json"), loadReviewSummary()])
     // 탭에 날짜 붙이기: "월" → "월 11/2"
     for (let tab of tabs) {
       const date = data.week[Number(tab.dataset.day) - 1];
-      tab.innerText += ` ${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
+      tab.innerText += ` ${Number(date.slice(5, 7))}/${Number(date.slice(8))}`; // 요일은 html에서 이미 번역됨
     }
     const index = data.week.indexOf(todayKey());
     showDay(index === -1 ? 1 : index + 1);
@@ -429,7 +444,7 @@ Promise.all([fetchJson("api/food", "data/food.json"), loadReviewSummary()])
     }
 
     const updated = new Date(data.updatedAt);
-    document.querySelector("#updated").innerText = `업데이트: ${updated.toLocaleString("ko-KR")}`;
+    document.querySelector("#updated").innerText = t("업데이트: {time}", { time: formatDateTime(updated) });
     updateFoodNav();
   })
   .catch(() => {

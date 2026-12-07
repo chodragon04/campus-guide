@@ -155,8 +155,11 @@ h3 {
 
 /* 누르는 영역을 최소 24px 이상으로: 글자 위아래 여백(인라인이라 모양과 줄 높이는 그대로) */
 #menu a {
+  display: inline-block;
+  min-width: 24px; /* "홈"처럼 한 글자 메뉴도 누르는 영역 24px 이상 */
   margin-left: 12px;
   padding: 7px 5px;
+  text-align: center;
   color: var(--on-navy-sub);
   text-decoration: none;
 }
@@ -366,7 +369,7 @@ h3 {
   #site-header nav {
     order: 3;
     display: flex;
-    gap: 8px;
+    gap: 4px;
     width: 100%;
     margin-left: 0;
     overflow-x: auto;
@@ -374,13 +377,53 @@ h3 {
     scrollbar-width: none;
   }
 
+  /* 둘째 줄에 언어 버튼도 들어가므로 메뉴 사이를 조금 좁힘 (누르는 영역은 24px 이상 유지) */
   #menu a {
+    min-width: 24px;
     margin-left: 0;
-    padding: 6px 5px;
+    padding: 6px 3px;
+    text-align: center;
   }
 
-  .auth-menu {
-    margin-left: auto;
+  #site-header .auth-menu {
+    margin-left: auto; /* 아래쪽의 기본 margin-left: 20px보다 우선 (첫 줄에 로고와 같이 들어가도록) */
+  }
+
+  /* 휴대폰: 첫 줄 로고 … [로그인], 둘째 줄 [메뉴 (옆으로 밀기)] [EN] */
+  #site-header nav {
+    flex: 1 0 calc(100% - 64px); /* 언어 버튼 자리만 남기고 둘째 줄을 차지 */
+    width: auto;
+  }
+
+  .lang-toggle {
+    order: 4;
+    flex: 0 0 auto;
+    margin-left: 8px;
+  }
+
+  /* 영어 화면: 이름이 길어 첫 줄에 로고·언어·로그인이 다 들어가도록 글자를 조금 작게 */
+  html[lang="en"] #logo {
+    gap: 7px;
+    font-size: 0.95em;
+  }
+
+  html[lang="en"] .logo-mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  html[lang="en"] .lang-toggle {
+    padding: 2px 7px;
+    font-size: 0.75em;
+  }
+
+  html[lang="en"] .auth-menu {
+    gap: 6px;
+    font-size: 0.8em;
+  }
+
+  html[lang="en"] .auth-button {
+    padding: 2px 8px;
   }
 }
 
@@ -426,6 +469,9 @@ h3 {
 }
 
 .auth-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   padding: 3px 10px;
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: var(--radius-pill);
@@ -444,8 +490,37 @@ h3 {
   margin-left: auto;
 }
 
+/* 언어 버튼 (EN / 한국어) */
+.lang-toggle {
+  min-height: 24px;
+  margin-left: 16px;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: #fff;
+  font-size: 0.85em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lang-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* 학식 메뉴의 로마자 표기 (영어 화면) */
+.romanized {
+  display: block;
+  color: var(--gray-text);
+  font-size: 0.85em;
+  font-style: italic;
+}
+
 .auth-friends {
   position: relative;
+  display: inline-block;
+  min-width: 24px;
+  text-align: center;
   padding: 7px 0;
   color: var(--on-navy-sub);
   text-decoration: none;

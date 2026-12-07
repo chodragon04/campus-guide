@@ -21,10 +21,10 @@ function nextPage() {
 function setMode(newMode) {
   mode = newMode;
   const signup = mode === "signup";
-  title.innerText = signup ? "회원가입" : "로그인";
-  submit.innerText = signup ? "가입하기" : "로그인";
-  switchText.innerText = signup ? "이미 계정이 있나요?" : "계정이 없나요?";
-  switchLink.innerText = signup ? "로그인" : "회원가입";
+  title.innerText = t(signup ? "회원가입" : "로그인");
+  submit.innerText = t(signup ? "가입하기" : "로그인");
+  switchText.innerText = t(signup ? "이미 계정이 있나요?" : "계정이 없나요?");
+  switchLink.innerText = t(signup ? "로그인" : "회원가입");
   // 비밀번호 관리자가 새 비밀번호를 제안하도록
   passwordInput.autocomplete = signup ? "new-password" : "current-password";
   rules.style.display = signup ? "block" : "none";
@@ -58,8 +58,8 @@ form.addEventListener("submit", (event) => {
           refreshAuthMenu();
           form.style.display = "none";
           document.querySelector("#switch-mode").style.display = "none";
-          title.innerText = "가입 완료";
-          document.querySelector("#auth-desc").innerText = "가입하고 로그인했어요. 계속하기 전에 아래 복구 코드를 저장해 주세요.";
+          title.innerText = t("가입 완료");
+          document.querySelector("#auth-desc").innerText = t("가입하고 로그인했어요. 계속하기 전에 아래 복구 코드를 저장해 주세요.");
           document.querySelector("#auth-box").appendChild(
             makeRecoveryCodeBox(result.data.recoveryCode, "계속하기", () => (location.href = nextPage()))
           );
@@ -83,10 +83,11 @@ getMe().then((me) => {
   if (!me.accounts) {
     form.style.display = "none";
     document.querySelector("#switch-mode").style.display = "none";
-    document.querySelector("#auth-desc").innerText =
-      "이 주소에서는 회원 기능을 쓸 수 없습니다. https://campus-guide-az3a.onrender.com 에서 이용해 주세요.";
+    document.querySelector("#auth-desc").innerText = t(
+      "이 주소에서는 회원 기능을 쓸 수 없습니다. https://campus-guide-az3a.onrender.com 에서 이용해 주세요."
+    );
   } else if (me.user) {
-    document.querySelector("#auth-desc").innerText = `${me.user.username} 계정으로 로그인되어 있습니다.`;
+    document.querySelector("#auth-desc").innerText = t("{name} 계정으로 로그인되어 있습니다.", { name: me.user.username });
     form.style.display = "none";
     document.querySelector("#switch-mode").style.display = "none";
   }

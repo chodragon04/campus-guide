@@ -90,10 +90,10 @@ recoveryForm.addEventListener("submit", (event) => {
 getMe().then((me) => {
   if (!me.accounts) {
     settingsArea.style.display = "none";
-    settingsStatus.innerText = "이 주소에서는 회원 기능을 쓸 수 없습니다. https://campus-guide-az3a.onrender.com 에서 이용해 주세요.";
+    settingsStatus.innerText = t("이 주소에서는 회원 기능을 쓸 수 없습니다. https://campus-guide-az3a.onrender.com 에서 이용해 주세요.");
   } else if (!me.user) {
     settingsArea.style.display = "none";
-    settingsStatus.innerText = "로그인 후 사용할 수 있습니다. ";
+    settingsStatus.innerText = t("로그인 후 사용할 수 있습니다. ");
     const login = make("a", "", "로그인하기 →");
     login.href = "login.html?next=settings.html";
     settingsStatus.appendChild(login);

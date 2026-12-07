@@ -55,16 +55,16 @@ function currentMeal() {
   return null;
 }
 
-// 과목의 모든 수업 시간 → "화 9:00~13:00, 목 11:00~12:00"
+// 과목의 모든 수업 시간 → "화 9:00~13:00, 목 11:00~12:00" (영어 화면: "Tue 9:00~13:00")
 function courseTime(course) {
-  if (!course.slots || course.slots.length === 0) return "시간 미정";
-  return course.slots.map((slot) => `${slot.day} ${slotTime(slot)}`).join(", ");
+  if (!course.slots || course.slots.length === 0) return t("시간 미정");
+  return course.slots.map((slot) => `${dayName(slot.day)} ${slotTime(slot)}`).join(", ");
 }
 
 // 안내 문구 표시: type은 "success"(✓ 초록) | "error"(! 빨강) | "info"(i 남색). 글자가 비면 지운다
 // 색만으로 구분하지 않도록 아이콘도 함께 (색을 구분하기 어려운 사람도 알 수 있게)
 function setStatus(el, text, type) {
-  el.innerText = text;
+  el.innerText = t(text); // 서버가 보낸 안내도 영어 화면이면 사전에서 바꾼다
   el.classList.add("msg");
   el.classList.remove("is-success", "is-error", "is-info");
   if (text) el.classList.add(`is-${type || "info"}`);
@@ -124,7 +124,7 @@ function watchStuck(el) {
 function addToTopButton() {
   const button = make("button", "to-top", "↑");
   button.type = "button";
-  button.setAttribute("aria-label", "맨 위로");
+  button.setAttribute("aria-label", t("맨 위로"));
   button.hidden = true;
   button.addEventListener("click", () => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -140,10 +140,35 @@ function addToTopButton() {
 }
 
 // 태그 하나 만들기 (글자는 innerText로 넣어 데이터가 HTML로 해석되지 않게 한다)
+// 영어 화면이면 글자를 사전에서 찾아 바꾼다 (사전에 없는 글자는 그대로)
 function make(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;
+  if (text) el.innerText = t(text);
+  return el;
+}
+
+// 학식 메뉴 이름: 영어 화면에서는 한글 아래에 로마자 표기 (예: 순두부찌개 / sundubujjigae)
+// 메뉴는 매일 바뀌어 사람이 번역할 수 없어서, 식당에서 한글 메뉴판과 맞춰 읽을 수 있게 한다
+function makeFoodText(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  el.appendChild(document.createTextNode(text));
+  if (EN_MODE && /[가-힣]/.test(text)) {
+    const roman = makeRaw("span", "romanized", romanize(text));
+    roman.lang = "ko-Latn";
+    el.appendChild(roman);
+  }
+  el.setAttribute("translate", "no");
+  return el;
+}
+
+// 사용자가 쓴 글(닉네임·한줄평)을 넣는 태그: 번역하지 않는다
+function makeRaw(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
   if (text) el.innerText = text;
+  el.setAttribute("translate", "no");
   return el;
 }
 
@@ -160,17 +185,22 @@ const FACILITY_LABELS = {
   etc: "기타",
 };
 
+// 입주 대학·부서 이름 (부서 "생활관"은 건물 종류 "생활관"과 영어 이름이 달라서 따로 찾는다)
+function memberName(name) {
+  return EN_MODE && EN[`입주:${name}`] ? EN[`입주:${name}`] : t(name);
+}
+
 // 번호·이름·종류, 층, 편의시설 태그, 입주 대학·부서(접기)를 담은 요소
 function makeBuildingInfo(building, categoryNames) {
   const box = make("div", "building-info");
 
   const head = make("div", "card-head");
   head.appendChild(make("span", "no", String(building.no)));
-  head.appendChild(make("h2", "", building.name));
+  head.appendChild(make("h2", "", buildingName(building)));
   head.appendChild(make("span", `tag cat-${building.category}`, categoryNames[building.category]));
   box.appendChild(head);
 
-  if (building.floors) box.appendChild(make("p", "floors", building.floors));
+  if (building.floors) box.appendChild(make("p", "floors", floorsText(building.floors)));
 
   // 편의시설 태그 (종류는 테두리 색으로 구분)
   if (building.facilities) {
@@ -185,8 +215,8 @@ function makeBuildingInfo(building, categoryNames) {
   const members = (building.colleges || []).concat(building.offices || []);
   if (members.length > 0) {
     const details = make("details", "members");
-    details.appendChild(make("summary", "", `입주 대학·부서 (${members.length})`));
-    details.appendChild(make("p", "", members.join(", ")));
+    details.appendChild(make("summary", "", t("입주 대학·부서 ({n})", { n: members.length })));
+    details.appendChild(make("p", "", members.map(memberName).join(", ")));
     box.appendChild(details);
   }
   return box;
@@ -236,11 +266,17 @@ function findBuildingByRoom(buildings, room) {
   return found;
 }
 
+// 강의실 이름의 건물 부분만 영어로: "청운관(남관)-326" → "Chungwoon Hall-326"
+function roomInEnglish(room, building) {
+  const number = room.slice(room.lastIndexOf("-") + 1);
+  return `${buildingShortName(building)}-${number}`;
+}
+
 // "미래관-320, 다산관-101" → 강의실마다 지도 링크(map.html?b=건물ID)를 붙인 요소
 function makeRoomLinks(roomText, buildings) {
   const span = make("span", "rooms");
   if (!roomText) {
-    span.innerText = "강의실 미정";
+    span.innerText = t("강의실 미정");
     return span;
   }
   // 강의실 사이 구분자는 ", " (건물 이름 안에는 쉼표가 없다)
@@ -248,9 +284,10 @@ function makeRoomLinks(roomText, buildings) {
     if (index > 0) span.appendChild(document.createTextNode(", "));
     const building = findBuildingByRoom(buildings, room);
     if (building) {
-      const a = make("a", "room-link", room);
+      // 영어 화면: "미래관-320" → "Mirae Hall-320"
+      const a = make("a", "room-link", EN_MODE ? roomInEnglish(room, building) : room);
       a.href = `map.html?b=${building.id}`;
-      a.title = `${building.name} 위치 보기`;
+      a.title = t("{name} 위치 보기", { name: buildingName(building) });
       span.appendChild(a);
     } else {
       span.appendChild(document.createTextNode(room));
@@ -307,9 +344,9 @@ function setupAuthMenu() {
       if (me.user.friendRequests > 0) friends.appendChild(make("span", "badge", String(me.user.friendRequests)));
       box.appendChild(friends);
       // 아이디를 누르면 계정 설정(비밀번호 변경)
-      const account = make("a", "auth-user", me.user.nickname || me.user.username);
+      const account = makeRaw("a", "auth-user", me.user.nickname || me.user.username);
       account.href = "settings.html";
-      account.title = "계정 설정";
+      account.title = t("계정 설정");
       if (currentPage === "settings") {
         account.classList.add("current");
         account.setAttribute("aria-current", "page");
@@ -439,7 +476,7 @@ function makeRecoveryCodeBox(code, doneText, onDone) {
   const copy = make("button", "btn secondary big recovery-copy", "코드 복사");
   copy.type = "button";
   copy.addEventListener("click", () => {
-    navigator.clipboard.writeText(code).then(() => (copy.innerText = "복사했습니다"));
+    navigator.clipboard.writeText(code).then(() => (copy.innerText = t("복사했습니다")));
   });
   box.appendChild(copy);
 
@@ -447,7 +484,7 @@ function makeRecoveryCodeBox(code, doneText, onDone) {
   const check = make("input");
   check.type = "checkbox";
   label.appendChild(check);
-  label.appendChild(document.createTextNode(" 복구 코드를 저장했습니다"));
+  label.appendChild(document.createTextNode(t(" 복구 코드를 저장했습니다")));
   box.appendChild(label);
 
   const done = make("button", "btn big recovery-done", doneText);

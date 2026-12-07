@@ -6,11 +6,12 @@
 const now = new Date();
 const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
-document.querySelector("#today").innerText =
-  `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${DAY_NAMES[now.getDay()]})`;
+document.querySelector("#today").innerText = EN_MODE
+  ? now.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "long", day: "numeric" })
+  : `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${DAY_NAMES[now.getDay()]})`;
 
 getMe().then((me) => {
-  if (me.user) document.querySelector("#greeting").innerText = `${displayName(me.user)}님의 오늘`;
+  if (me.user) document.querySelector("#greeting").innerText = t("{name}님의 오늘", { name: displayName(me.user) });
 });
 
 // "13:00" → 780 (분)
@@ -72,13 +73,13 @@ Promise.all([loadMyCourses().catch(() => ({ courses: [] })), loadBuildings(), lo
       if (index === marked) li.classList.add("marked");
       li.appendChild(make("span", "home-time", slotTime(item.slot)));
       const body = make("div", "home-body");
-      const title = make("strong", "", item.course.name);
+      const title = make("strong", "", courseName(item.course));
       if (index === marked) title.appendChild(make("span", "now-label", label));
       body.appendChild(title);
       const meta = make("p", "home-meta");
       meta.appendChild(makeRoomLinks(item.course.room, buildings)); // 강의실 → 지도 링크
       const friends = classmates.get(item.course.id); // 같은 수업을 듣는 친구
-      if (friends) meta.appendChild(make("span", "classmates", ` · 함께 듣는 친구: ${friends.join(", ")}`));
+      if (friends) meta.appendChild(makeRaw("span", "classmates", t(" · 함께 듣는 친구: {names}", { names: friends.join(", ") })));
       body.appendChild(meta);
       li.appendChild(body);
       classList.appendChild(li);
@@ -96,7 +97,8 @@ function pickMeal() {
   const day = now.getDay();
   const current = currentMeal();
   if (current) {
-    const text = current.now ? `지금은 ${current.meal.name} 시간이에요` : `다음 식사는 ${current.meal.name}이에요`;
+    const meal = t(current.meal.name);
+    const text = current.now ? t("지금은 {meal} 시간이에요", { meal: meal }) : t("다음 식사는 {meal}이에요", { meal: meal });
     return { date: todayKey(), name: current.meal.name, text: `${text} (${current.meal.text})` };
   }
   if (day === 0 || day === 6) {
@@ -108,14 +110,14 @@ function pickMeal() {
   return {
     date: dateKey(tomorrow),
     name: weekend ? "중식" : "조식",
-    text: weekend ? "오늘 식사는 끝났어요 · 내일 중식" : `오늘 식사는 끝났어요 · 내일 조식 (${MEAL_HOURS[0].text})`,
+    text: weekend ? "오늘 식사는 끝났어요 · 내일 중식" : t("오늘 식사는 끝났어요 · 내일 조식 ({time})", { time: MEAL_HOURS[0].text }),
   };
 }
 
 fetchJson("api/food", "data/food.json")
   .then((data) => {
     const pick = pickMeal();
-    foodTime.innerText = pick.text;
+    foodTime.innerText = t(pick.text);
     let found = false;
     for (let cafeteria of data.cafeterias) {
       if (cafeteria.type !== "daily") continue; // 생활관 식당만 (날마다 바뀌는 식단)
@@ -124,7 +126,7 @@ fetchJson("api/food", "data/food.json")
       const li = make("li", "home-item");
       li.appendChild(make("span", "home-time", cafeteria.name));
       const body = make("div", "home-body");
-      body.appendChild(make("p", meal ? "" : "home-meta", meal ? meal.items.join(", ") : "등록된 식단이 없어요"));
+      body.appendChild(meal ? makeFoodText("p", "", meal.items.join(", ")) : make("p", "home-meta", "등록된 식단이 없어요"));
       li.appendChild(body);
       foodList.appendChild(li);
       if (meal) found = true;

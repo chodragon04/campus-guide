@@ -255,6 +255,8 @@
 /* ---------- 섹션 바로가기 ---------- */
 /* 내려가도 위에 붙어 있고, 지금 보고 있는 섹션을 남색으로 표시 */
 #food-nav {
+  overflow-x: auto;
+  scrollbar-width: none;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -271,6 +273,8 @@
 }
 
 #food-nav a {
+  flex-shrink: 0;
+  white-space: nowrap; /* 영어 이름이 길어도 두 줄로 접히지 않게 (넘치면 옆으로 밀어서 보기) */
   padding: 6px 14px;
   border-radius: var(--radius-md);
   background-color: var(--navy-soft);

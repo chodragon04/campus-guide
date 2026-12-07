@@ -27,7 +27,7 @@ function makeCard(building) {
 
 // ---------- 검색·필터 ----------
 
-// 건물 하나에서 검색할 글자들을 한 줄로 모으기
+// 건물 하나에서 검색할 글자들을 한 줄로 모으기 (영어 이름도 같이 넣어 영어로도 찾을 수 있게)
 function searchText(building) {
   const words = [building.name, String(building.no)];
   words.push(...(building.aliases || []));
@@ -36,7 +36,8 @@ function searchText(building) {
   for (let facility of building.facilities || []) {
     words.push(facility.name, FACILITY_LABELS[facility.type]);
   }
-  return words.join(" ").toLowerCase();
+  const english = words.map((word) => EN[word]).filter(Boolean);
+  return words.concat(english).join(" ").toLowerCase();
 }
 
 function matches(building) {
@@ -51,7 +52,7 @@ function render() {
   list.innerHTML = "";
   const found = buildings.filter(matches);
   for (let building of found) list.appendChild(makeCard(building));
-  resultCount.innerText = `${found.length}곳`;
+  resultCount.innerText = t("{count}곳", { count: found.length });
   if (found.length === 0) list.appendChild(make("li", "notice", "조건에 맞는 건물이 없습니다."));
 }
 
@@ -60,13 +61,13 @@ function render() {
 // 필터 버튼에 고른 필터 개수 표시 (종류 "전체"와 편의시설 없음은 세지 않음)
 function updateFilterToggle() {
   const count = (selectedCategory !== "all" ? 1 : 0) + (selectedFacility ? 1 : 0);
-  filterToggle.innerText = "필터";
+  filterToggle.innerText = t("필터");
   if (count > 0) {
     const badge = make("span", "filter-count", String(count));
     badge.setAttribute("aria-hidden", "true");
     filterToggle.appendChild(badge);
   }
-  filterToggle.setAttribute("aria-label", count > 0 ? `필터, ${count}개 고름` : "필터");
+  filterToggle.setAttribute("aria-label", count > 0 ? t("필터, {count}개 고름", { count: count }) : t("필터"));
 }
 
 filterToggle.addEventListener("click", () => {
@@ -124,5 +125,5 @@ fetch("data/buildings.json")
     render();
   })
   .catch(() => {
-    resultCount.innerText = "건물 정보를 불러오지 못했습니다.";
+    resultCount.innerText = t("건물 정보를 불러오지 못했습니다.");
   });

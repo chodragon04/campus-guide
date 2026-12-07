@@ -29,8 +29,8 @@ recoverForm.addEventListener("submit", (event) => {
       refreshAuthMenu();
       document.querySelector("#recover-note").style.display = "none";
       document.querySelector("#switch-mode").style.display = "none";
-      document.querySelector("#auth-title").innerText = "재설정 완료";
-      document.querySelector("#auth-desc").innerText = "비밀번호를 바꾸고 로그인했어요. 방금 쓴 복구 코드는 더 이상 쓸 수 없어서 새 코드를 드려요.";
+      document.querySelector("#auth-title").innerText = t("재설정 완료");
+      document.querySelector("#auth-desc").innerText = t("비밀번호를 바꾸고 로그인했어요. 방금 쓴 복구 코드는 더 이상 쓸 수 없어서 새 코드를 드려요.");
       document.querySelector("#auth-box").appendChild(
         makeRecoveryCodeBox(result.data.recoveryCode, "홈으로", () => (location.href = "index.html"))
       );
@@ -47,7 +47,8 @@ recoverForm.addEventListener("submit", (event) => {
 getMe().then((me) => {
   if (!me.accounts) {
     recoverForm.style.display = "none";
-    document.querySelector("#auth-desc").innerText =
-      "이 주소에서는 회원 기능을 쓸 수 없습니다. https://campus-guide-az3a.onrender.com 에서 이용해 주세요.";
+    document.querySelector("#auth-desc").innerText = t(
+      "이 주소에서는 회원 기능을 쓸 수 없습니다. https://campus-guide-az3a.onrender.com 에서 이용해 주세요."
+    );
   }
 });

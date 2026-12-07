@@ -36,9 +36,9 @@ function createMap() {
 function addMarker(building) {
   const pin = make("button", `pin cat-${building.category}`);
   pin.appendChild(make("span", "", String(building.no))); // 핀은 기울어져 있고 숫자만 똑바로 세운다
-  pin.title = building.name;
+  pin.title = buildingName(building);
   // 화면 읽기 프로그램이 숫자만 읽지 않도록 건물 이름을 이름으로 준다
-  pin.setAttribute("aria-label", `${building.no}번 ${building.name}`);
+  pin.setAttribute("aria-label", t("{no}번 {name}", { no: building.no, name: buildingName(building) }));
 
   const overlay = new kakao.maps.CustomOverlay({
     position: new kakao.maps.LatLng(building.lat, building.lng),
@@ -93,7 +93,7 @@ function highlightPin(building) {
 const infoBox = make("div", "map-info");
 const infoBody = make("div", "map-info-body");
 const infoClose = make("button", "btn-close map-info-close", "×");
-infoClose.setAttribute("aria-label", "닫기");
+infoClose.setAttribute("aria-label", t("닫기"));
 infoBox.appendChild(infoClose);
 infoBox.appendChild(infoBody);
 infoClose.addEventListener("click", closeInfo);
@@ -115,7 +115,7 @@ function openBuilding(building) {
     return;
   }
   infoOpener = document.activeElement;
-  infoBox.setAttribute("aria-label", `${building.no}번 ${building.name} 정보`);
+  infoBox.setAttribute("aria-label", t("{no}번 {name} 정보", { no: building.no, name: buildingName(building) }));
   infoBody.innerHTML = "";
   infoBody.appendChild(makeBuildingContent(building));
   infoBody.scrollTop = 0;
@@ -166,7 +166,7 @@ let modalOpener = null;
 
 function openModal(building) {
   modalOpener = document.activeElement;
-  modalContents.setAttribute("aria-label", `${building.no}번 ${building.name} 정보`);
+  modalContents.setAttribute("aria-label", t("{no}번 {name} 정보", { no: building.no, name: buildingName(building) }));
   modalBody.innerHTML = "";
   modalBody.appendChild(makeBuildingContent(building));
   modalBox.classList.add("active");
@@ -220,7 +220,7 @@ function setupEditMode() {
   panel.appendChild(log);
   const copy = make("button", "btn secondary", "좌표 복사");
   copy.addEventListener("click", () => {
-    navigator.clipboard.writeText(log.value).then(() => (copy.innerText = "복사했습니다"));
+    navigator.clipboard.writeText(log.value).then(() => (copy.innerText = t("복사했습니다")));
   });
   panel.appendChild(copy);
   mapContainer.after(panel);
@@ -255,7 +255,7 @@ function applyFilters() {
     if (show) count++;
     if (!show && b === infoBuilding) closeInfo(); // 정보 창을 띄운 건물이 필터로 숨겨지면 닫기
   }
-  mapStatus.innerText = `${count}곳 표시 중 · 번호를 누르면 핀 위에 건물 정보가 나옵니다.`;
+  mapStatus.innerText = t("{count}곳 표시 중 · 번호를 누르면 핀 위에 건물 정보가 나옵니다.", { count: count });
 }
 
 for (let button of categoryButtons) {
@@ -296,7 +296,7 @@ const buildingsData = fetch("data/buildings.json").then((res) => res.json());
 buildingsData.then((data) => (categoryNames = data.categories)).catch(() => {});
 
 if (typeof kakao === "undefined") {
-  mapStatus.innerText = "지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  mapStatus.innerText = t("지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
 } else {
   createMap();
   buildingsData
@@ -317,6 +317,6 @@ if (typeof kakao === "undefined") {
       }
     })
     .catch(() => {
-      mapStatus.innerText = "건물 정보를 불러오지 못했습니다.";
+      mapStatus.innerText = t("건물 정보를 불러오지 못했습니다.");
     });
 }

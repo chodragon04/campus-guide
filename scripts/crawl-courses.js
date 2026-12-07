@@ -9,6 +9,8 @@
 //    진행 중이거나 곧 열릴 학기라 매번 다시 받는다
 //  - 다음 학기: 매번 조회해 보고 강좌가 충분히(NEXT_MIN개 이상) 올라왔을 때만 목록에 넣는다
 //  - 셋 외의 오래된 학기 파일은 지운다
+//  - 영어 화면용으로 수강신청시스템의 영어 표기(과목명·학과·교수·이수구분·강의실)도 함께 저장한다
+//    (영어 표기가 없는 예전 파일은 지난 학기여도 한 번 다시 받는다)
 //
 // 시간표 조회 화면(https://for-s.seoultech.ac.kr/html/pub/schedule.jsp)은 표를 그릴 때
 // /JSONMain 주소에 JSON으로 조회 조건을 보내고 JSON으로 강좌 목록을 받는다. 같은 요청을 보낸다.
@@ -90,6 +92,15 @@ function cleanRoom(text) {
   return [...new Set(rooms)].join(", ");
 }
 
+// 영어 강의실 "Mirae Hall(060)-320 " → "Mirae Hall-320" (건물 번호 괄호와 빈 괄호는 뺀다)
+function cleanRoomEn(text) {
+  const rooms = cleanRoom(text)
+    .split(", ")
+    .map((room) => room.replace(/\(\)\s*/g, "").replace(/\(\d+[A-Z]?\)/g, "").trim())
+    .filter(Boolean);
+  return [...new Set(rooms)].join(", ");
+}
+
 function toCourse(row) {
   return {
     id: `${row.SUBJ_CD}-${row.LECT_NUMB}`,
@@ -102,6 +113,12 @@ function toCourse(row) {
     slots: parseTimes(row.LSTM_LIST),
     room: cleanRoom(row.BLDG_COUM),
     dayNight: row.DN_DIV_NM,
+    // 영어 화면용 (수강신청시스템을 영어로 설정했을 때 나오는 값)
+    nameEn: row.SUBJ_ENM || "",
+    deptEn: row.MNG_LESS_ENM || "",
+    typeEn: row.CMPT_DIV_ENM || "",
+    profEn: row.PROF_ENM || "",
+    roomEn: cleanRoomEn(row.BLDG_COUM_ENM),
   };
 }
 
@@ -167,6 +184,14 @@ function save(id, courses) {
   return { id: id, name: termName(id), count: courses.length, updatedAt: result.updatedAt };
 }
 
+// 이미 받아 둔 파일을 그대로 쓸 수 있는지 (영어 표기가 들어 있는 파일만)
+function hasSaved(id) {
+  const file = `${DIR}/${id}.json`;
+  if (!fs.existsSync(file)) return false;
+  const data = JSON.parse(fs.readFileSync(file, "utf-8"));
+  return data.courses.length === 0 || "nameEn" in data.courses[0];
+}
+
 function savedInfo(id) {
   const data = JSON.parse(fs.readFileSync(`${DIR}/${id}.json`, "utf-8"));
   return { id: id, name: termName(id), count: data.count, updatedAt: data.updatedAt };
@@ -193,7 +218,7 @@ async function main() {
   const semesters = [];
 
   // 2) 직전 학기: 이미 받아 둔 파일이 있으면 그대로
-  if (fs.existsSync(`${DIR}/${previous}.json`)) {
+  if (hasSaved(previous)) {
     console.log(`${previous}: 이미 있음 (지난 학기는 다시 받지 않음)`);
     semesters.push(savedInfo(previous));
   } else {
@@ -201,7 +226,7 @@ async function main() {
   }
 
   // 3) 직전 계절학기: 열렸던 경우만 (강좌가 없으면 넣지 않음), 받아 둔 파일이 있으면 그대로
-  if (fs.existsSync(`${DIR}/${season}.json`)) {
+  if (hasSaved(season)) {
     console.log(`${season}: 이미 있음 (지난 학기는 다시 받지 않음)`);
     semesters.push(savedInfo(season));
   } else {

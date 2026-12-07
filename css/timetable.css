@@ -185,6 +185,12 @@
   overflow-wrap: anywhere;
 }
 
+/* 영어 과목명은 긴 낱말을 하이픈으로 나눔 (Program-ming) */
+html[lang="en"] #timetable.compact .class-block strong {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
 .block-room {
   color: var(--gray-text);
   font-size: 10px;

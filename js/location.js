@@ -70,7 +70,7 @@ function distanceText(m) {
 }
 
 function walkText(m) {
-  return `걸어서 약 ${Math.max(1, Math.ceil(m / WALK_M_PER_MIN))}분`;
+  return t("걸어서 약 {min}분", { min: Math.max(1, Math.ceil(m / WALK_M_PER_MIN)) });
 }
 
 // ---------- 지도에 내 위치 ----------
@@ -80,7 +80,7 @@ function drawMe() {
   const position = new kakao.maps.LatLng(myPosition.lat, myPosition.lng);
   if (!myOverlay) {
     const dot = make("div", "my-location");
-    dot.title = "내 위치";
+    dot.title = t("내 위치");
     myOverlay = new kakao.maps.CustomOverlay({ position: position, content: dot, xAnchor: 0.5, yAnchor: 0.5, zIndex: 20 });
     myCircle = new kakao.maps.Circle({
       center: position,
@@ -113,7 +113,7 @@ function moveToMe() {
 // ---------- 위치 받기 ----------
 
 function setLocating(on) {
-  locateButton.innerText = on ? "위치 끄기" : "내 위치 보기";
+  locateButton.innerText = t(on ? "위치 끄기" : "내 위치 보기");
   setPressed(locateButton, on);
   recenterButton.style.display = on && myPosition && map ? "" : "none";
 }
@@ -121,14 +121,14 @@ function setLocating(on) {
 function startLocating() {
   if (watchId !== null) return;
   if (!("geolocation" in navigator)) {
-    nearbyStatus.innerText = "이 브라우저는 위치 기능을 지원하지 않습니다.";
+    nearbyStatus.innerText = t("이 브라우저는 위치 기능을 지원하지 않습니다.");
     return;
   }
   if (!window.isSecureContext) {
-    nearbyStatus.innerText = "위치 기능은 https 주소에서만 쓸 수 있습니다.";
+    nearbyStatus.innerText = t("위치 기능은 https 주소에서만 쓸 수 있습니다.");
     return;
   }
-  nearbyStatus.innerText = "내 위치를 찾는 중...";
+  nearbyStatus.innerText = t("내 위치를 찾는 중...");
   movedToMe = false;
   watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, {
     enableHighAccuracy: true,
@@ -146,7 +146,7 @@ function stopLocating() {
   clearConsent();
   removeMe();
   setLocating(false);
-  nearbyStatus.innerText = "위치를 껐습니다. 다시 보려면 '내 위치 보기'를 누르세요.";
+  nearbyStatus.innerText = t("위치를 껐습니다. 다시 보려면 '내 위치 보기'를 누르세요.");
   renderNearby();
 }
 
@@ -169,12 +169,13 @@ function onPositionError(err) {
     watchId = null;
     clearConsent();
     setLocating(false);
-    nearbyStatus.innerText =
-      "위치 권한이 거부되어 있습니다. 주소창 왼쪽의 사이트 설정에서 위치를 허용한 뒤 다시 눌러 주세요.";
+    nearbyStatus.innerText = t(
+      "위치 권한이 거부되어 있습니다. 주소창 왼쪽의 사이트 설정에서 위치를 허용한 뒤 다시 눌러 주세요."
+    );
     return;
   }
   // 신호를 못 잡았거나 시간이 초과된 경우: 계속 기다린다 (이미 받은 위치가 있으면 그대로 사용)
-  if (!myPosition) nearbyStatus.innerText = "위치를 아직 찾지 못했습니다. 실외나 창가에서 잠시 기다려 주세요.";
+  if (!myPosition) nearbyStatus.innerText = t("위치를 아직 찾지 못했습니다. 실외나 창가에서 잠시 기다려 주세요.");
 }
 
 locateButton.addEventListener("click", () => {
@@ -220,7 +221,7 @@ function makeTypeButtons() {
   const types = Object.keys(FACILITY_LABELS).filter((type) => spots.some((s) => s.facility.type === type));
   for (let type of ["all"].concat(types)) {
     const count = type === "all" ? spots.length : spots.filter((s) => s.facility.type === type).length;
-    const button = make("button", "chip small", `${type === "all" ? "전체" : FACILITY_LABELS[type]} ${count}`);
+    const button = make("button", "chip small", `${t(type === "all" ? "전체" : FACILITY_LABELS[type])} ${count}`);
     setPressed(button, type === nearbyType);
     button.addEventListener("click", () => {
       nearbyType = type;
@@ -241,11 +242,11 @@ function renderNearby() {
       .sort((a, b) => a.meters - b.meters);
     const nearest = nearestBuildingDistance();
     const until = consentUntil();
-    const auto = until > Date.now() ? ` · ${timeText(until)}까지는 지도를 열면 자동으로 위치를 보여 줍니다` : "";
+    const auto = until > Date.now() ? t(" · {time}까지는 지도를 열면 자동으로 위치를 보여 줍니다", { time: timeText(until) }) : "";
     nearbyStatus.innerText =
-      nearest > FAR_FROM_CAMPUS_M
-        ? `캠퍼스에서 약 ${distanceText(nearest)} 떨어져 있어요. 캠퍼스에 오면 가까운 순서가 더 정확해집니다.${auto}`
-        : `내 위치에서 가까운 순서 (직선거리, 오차 약 ${Math.round(myPosition.accuracy)}m)${auto}`;
+      (nearest > FAR_FROM_CAMPUS_M
+        ? t("캠퍼스에서 약 {dist} 떨어져 있어요. 캠퍼스에 오면 가까운 순서가 더 정확해집니다.", { dist: distanceText(nearest) })
+        : t("내 위치에서 가까운 순서 (직선거리, 오차 약 {acc}m)", { acc: Math.round(myPosition.accuracy) })) + auto;
   } else {
     list.sort((a, b) => a.building.no - b.building.no);
   }
@@ -258,8 +259,14 @@ function renderNearby() {
     main.appendChild(make("span", `fac fac-${spot.facility.type}`, label));
     // 이름이 종류와 같으면("ATM", "카페") 건물 이름을 크게 보여 준다
     const sameName = spot.facility.name === label;
-    main.appendChild(make("strong", "", sameName ? spot.building.name : spot.facility.name));
-    main.appendChild(make("span", "nearby-building", sameName ? `${spot.building.no}번 건물` : `${spot.building.no} ${spot.building.name}`));
+    main.appendChild(make("strong", "", sameName ? buildingName(spot.building) : spot.facility.name));
+    main.appendChild(
+      make(
+        "span",
+        "nearby-building",
+        sameName ? t("{no}번 건물", { no: spot.building.no }) : `${spot.building.no} ${buildingName(spot.building)}`
+      )
+    );
     button.appendChild(main);
     if (spot.meters !== undefined) {
       const far = make("span", "nearby-distance");
@@ -267,7 +274,7 @@ function renderNearby() {
       if (spot.meters <= FAR_FROM_CAMPUS_M) far.appendChild(make("span", "", walkText(spot.meters))); // 멀면 걷는 시간은 생략
       button.appendChild(far);
     }
-    button.title = "지도에서 보기";
+    button.title = t("지도에서 보기");
     button.addEventListener("click", () => focusBuilding(spot.building));
     li.appendChild(button);
     nearbyList.appendChild(li);
@@ -278,8 +285,9 @@ function renderNearby() {
 // ---------- 시작 ----------
 
 setLocating(false);
-nearbyStatus.innerText =
-  "'내 위치 보기'를 누르면 가까운 순서로 정렬합니다. 위치는 이 기기에서 거리 계산에만 쓰고 서버로 보내지 않으며, 한 번 허용하면 1시간 동안은 자동으로 위치를 보여 줍니다.";
+nearbyStatus.innerText = t(
+  "'내 위치 보기'를 누르면 가까운 순서로 정렬합니다. 위치는 이 기기에서 거리 계산에만 쓰고 서버로 보내지 않으며, 한 번 허용하면 1시간 동안은 자동으로 위치를 보여 줍니다."
+);
 
 buildingsData
   .then((data) => {
@@ -291,5 +299,5 @@ buildingsData
     autoStart();
   })
   .catch(() => {
-    nearbyStatus.innerText = "편의시설 정보를 불러오지 못했습니다.";
+    nearbyStatus.innerText = t("편의시설 정보를 불러오지 못했습니다.");
   });

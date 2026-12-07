@@ -79,10 +79,10 @@ export function createApp({ db = null, sessionSecret, sessionStore } = {}) {
       return res.status(400).json({ error: "검색어는 2글자 이상 입력하세요." });
     }
 
-    const found = data.courses.filter(
-      (c) => c.name.toLowerCase().includes(keyword) || c.prof.toLowerCase().includes(keyword)
-    );
-    const startsWith = (c) => Number(c.name.toLowerCase().startsWith(keyword));
+    // 과목명·교수명 (영어 화면을 위해 수강신청시스템의 영어 과목명·교수명도)
+    const fields = (c) => [c.name, c.prof, c.nameEn || "", c.profEn || ""].join(" ").toLowerCase();
+    const found = data.courses.filter((c) => fields(c).includes(keyword));
+    const startsWith = (c) => Number(c.name.toLowerCase().startsWith(keyword) || (c.nameEn || "").toLowerCase().startsWith(keyword));
     found.sort((a, b) => startsWith(b) - startsWith(a));
 
     res.json({

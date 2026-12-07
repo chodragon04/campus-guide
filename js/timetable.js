@@ -61,17 +61,17 @@ function overlaps(a, b) {
 
 function addCourse(course) {
   if (myCourses.some((c) => c.id === course.id)) {
-    showMessage(`${course.name}은(는) 이미 담았습니다.`, "info");
+    showMessage(t("{name}은(는) 이미 담았습니다.", { name: courseName(course) }), "info");
     return;
   }
   const conflict = myCourses.find((c) => overlaps(c, course));
   if (conflict) {
-    showMessage(`${conflict.name}과(와) 시간이 겹쳐서 담을 수 없습니다.`, "error");
+    showMessage(t("{name}과(와) 시간이 겹쳐서 담을 수 없습니다.", { name: courseName(conflict) }), "error");
     return;
   }
   myCourses.push(course);
   saveCourses();
-  showMessage(`${course.name}을(를) 담았습니다.`, "success");
+  showMessage(t("{name}을(를) 담았습니다.", { name: courseName(course) }), "success");
   render();
 }
 
@@ -95,7 +95,8 @@ function searchLocally(keyword) {
     ? Promise.resolve()
     : fetch(`data/courses/${semester}.json`).then((res) => res.json()).then((data) => (allCourses = data.courses));
   return load.then(() => {
-    const found = allCourses.filter((c) => c.name.toLowerCase().includes(keyword) || c.prof.toLowerCase().includes(keyword));
+    const fields = (c) => [c.name, c.prof, c.nameEn || "", c.profEn || ""].join(" ").toLowerCase();
+    const found = allCourses.filter((c) => fields(c).includes(keyword));
     const startsWith = (c) => Number(c.name.toLowerCase().startsWith(keyword));
     found.sort((a, b) => startsWith(b) - startsWith(a));
     return { total: found.length, courses: found.slice(0, LIMIT) };
@@ -125,9 +126,9 @@ function showResults(result) {
   for (let course of result.courses) {
     const li = make("li", "result");
     const info = make("div");
-    info.appendChild(make("strong", "", course.name));
-    info.appendChild(make("span", "meta", ` ${course.dept} · ${course.type} · ${course.credit}학점`));
-    info.appendChild(make("p", "meta", `${course.prof || "교수 미정"} · ${courseTime(course)} · ${course.room || "강의실 미정"}`));
+    info.appendChild(make("strong", "", courseName(course)));
+    info.appendChild(make("span", "meta", ` ${courseDept(course)} · ${courseType(course)} · ${t("{credit}학점", { credit: course.credit })}`));
+    info.appendChild(make("p", "meta", `${courseProf(course)} · ${courseTime(course)} · ${courseRoomText(course)}`));
     const button = make("button", "btn secondary", "담기");
     button.addEventListener("click", () => addCourse(course));
     li.appendChild(info);
@@ -135,7 +136,9 @@ function showResults(result) {
     searchResults.appendChild(li);
   }
   if (result.total > LIMIT) {
-    searchResults.appendChild(make("li", "notice", `${result.total}개 중 ${LIMIT}개만 표시합니다. 검색어를 더 자세히 입력하세요.`));
+    searchResults.appendChild(
+      make("li", "notice", t("{total}개 중 {limit}개만 표시합니다. 검색어를 더 자세히 입력하세요.", { total: result.total, limit: LIMIT }))
+    );
   }
 }
 
@@ -169,13 +172,20 @@ narrowScreen.addEventListener("change", () => {
 });
 
 // "미래관-320" → "미래320", "다빈치관-402, 다빈치관-403" → "다빈치402 외"
+// 영어 화면: "Mirae 320", "Davinci 402 +"
 function shortRoom(roomText) {
   if (!roomText) return "";
   const rooms = roomText.split(",").map((r) => r.trim());
   const match = rooms[0].match(/^(.+?)-(\S+)$/);
   if (!match) return rooms[0];
+  const more = rooms.length > 1 ? t(" 외") : "";
+  const found = EN_MODE ? findBuildingByRoom(buildings, rooms[0]) : null;
+  if (found) {
+    const english = buildingShortName(found).replace(/\s*\(.*\)/, "").replace(/ (Hall|Dormitory|Building)$/, "");
+    return `${english} ${match[2]}${more}`;
+  }
   const building = match[1].replace(/\(.*\)/, "").replace(/\s/g, "").replace(/관$/, "").slice(0, 4);
-  return `${building}${match[2]}${rooms.length > 1 ? " 외" : ""}`;
+  return `${building}${match[2]}${more}`;
 }
 
 function drawTimetable() {
@@ -214,7 +224,7 @@ function drawTimetable() {
       block.style.gridColumn = DAYS.indexOf(slot.day) + 2;
       block.style.gridRow = `${slot.start + 1} / ${slot.end + 2}`;
       block.style.backgroundColor = COLORS[index % COLORS.length];
-      block.appendChild(make("strong", "", course.name));
+      block.appendChild(make("strong", "", courseName(course)));
       const friends = classmates.get(course.id);
 
       if (compact) {
@@ -223,7 +233,10 @@ function drawTimetable() {
         // 누르면 상세 창 (키보드로도 열 수 있게 버튼 역할)
         block.tabIndex = 0;
         block.setAttribute("role", "button");
-        block.setAttribute("aria-label", `${course.name}, ${slot.day} ${slotTime(slot)}, 자세히 보기`);
+        block.setAttribute(
+          "aria-label",
+          t("{name}, {day} {time}, 자세히 보기", { name: courseName(course), day: dayName(slot.day), time: slotTime(slot) })
+        );
         block.addEventListener("click", () => openSheet(course, block));
         block.addEventListener("keydown", (event) => {
           if (event.key === "Enter" || event.key === " ") {
@@ -236,8 +249,8 @@ function drawTimetable() {
         if (friendName) {
           if (alsoMine.has(course.id)) block.appendChild(make("span", "classmates", "나도 들음"));
         } else if (friends) {
-          const badge = make("span", "classmates", `친구 ${friends.length}명`);
-          badge.title = `함께 듣는 친구: ${friends.join(", ")}`;
+          const badge = make("span", "classmates", t("친구 {n}명", { n: friends.length }));
+          badge.title = t("함께 듣는 친구: {names}", { names: friends.join(", ") });
           block.appendChild(badge);
         }
       }
@@ -266,14 +279,14 @@ function openSheet(course, opener) {
   sheet.appendChild(make("div", "sheet-grab"));
   const close = make("button", "btn-close sheet-close", "×");
   close.type = "button";
-  close.setAttribute("aria-label", "닫기");
+  close.setAttribute("aria-label", t("닫기"));
   close.addEventListener("click", closeSheet);
   sheet.appendChild(close);
 
-  const title = make("h2", "", course.name);
+  const title = make("h2", "", courseName(course));
   title.id = "sheet-title";
   sheet.appendChild(title);
-  sheet.appendChild(make("p", "sheet-meta", `${courseTime(course)} · ${course.prof || "교수 미정"} · ${course.credit}학점`));
+  sheet.appendChild(make("p", "sheet-meta", `${courseTime(course)} · ${courseProf(course)} · ${t("{credit}학점", { credit: course.credit })}`));
   const rooms = make("p", "sheet-rooms");
   rooms.appendChild(makeRoomLinks(course.room, buildings));
   sheet.appendChild(rooms);
@@ -282,7 +295,7 @@ function openSheet(course, opener) {
   if (friendName) {
     if (alsoMine.has(course.id)) sheet.appendChild(make("p", "classmates", "나도 듣는 수업"));
   } else if (friends) {
-    sheet.appendChild(make("p", "classmates", `함께 듣는 친구: ${friends.join(", ")}`));
+    sheet.appendChild(makeRaw("p", "classmates", t("함께 듣는 친구: {names}", { names: friends.join(", ") })));
   }
 
   const actions = make("div", "sheet-actions");
@@ -299,7 +312,7 @@ function openSheet(course, opener) {
     remove.addEventListener("click", () => {
       closeSheet();
       removeCourse(course.id);
-      showMessage(`${course.name}을(를) 뺐습니다.`, "success");
+      showMessage(t("{name}을(를) 뺐습니다.", { name: courseName(course) }), "success");
     });
     actions.appendChild(remove);
   }
@@ -347,13 +360,13 @@ function drawList() {
   for (let course of myCourses) {
     credits += course.credit;
     const li = make("li");
-    const text = make("span", "", `${course.name} (${course.prof || "교수 미정"}) · ${courseTime(course)} · `);
+    const text = make("span", "", `${courseName(course)} (${courseProf(course)}) · ${courseTime(course)} · `);
     text.appendChild(makeRoomLinks(course.room, buildings));
     const friends = classmates.get(course.id);
     if (friendName) {
       if (alsoMine.has(course.id)) text.appendChild(make("span", "classmates", " · 나도 듣는 수업"));
     } else if (friends) {
-      text.appendChild(make("span", "classmates", ` · 함께 듣는 친구: ${friends.join(", ")}`));
+      text.appendChild(makeRaw("span", "classmates", t(" · 함께 듣는 친구: {names}", { names: friends.join(", ") })));
     }
     li.appendChild(text);
     if (!friendName) {
@@ -367,7 +380,7 @@ function drawList() {
     const empty = friendName ? "아직 담은 과목이 없습니다." : "아직 담은 과목이 없습니다. 위에서 검색해 담아 보세요.";
     courseList.appendChild(make("li", "notice", empty));
   }
-  document.querySelector("#credit-sum").innerText = `(${myCourses.length}과목, ${credits}학점)`;
+  document.querySelector("#credit-sum").innerText = t("({n}과목, {credits}학점)", { n: myCourses.length, credits: credits });
 }
 
 function render() {
@@ -402,7 +415,7 @@ function showSemesters(info) {
     else if (index > currentIndex) when = seasonal ? "계절학기" : "다음 학기";
     const link = make("a", s.id === semester ? "semester-tab active" : "semester-tab");
     if (s.id === semester) link.setAttribute("aria-current", "page");
-    link.appendChild(make("strong", "", s.name.replace("학년도", "년")));
+    link.appendChild(make("strong", "", EN_MODE ? semesterName(s) : s.name.replace("학년도", "년")));
     link.appendChild(make("span", "", when));
     const query = new URLSearchParams({ semester: s.id });
     if (friendName) query.set("friend", friendName);
@@ -410,7 +423,10 @@ function showSemesters(info) {
     tabs.appendChild(link);
   });
   const shown = info.semesters.find((s) => s.id === semester);
-  document.querySelector("#semester").innerText = `${shown.name} 개설 강좌 ${shown.count}개 · 수강신청시스템 시간표 조회 기준`;
+  document.querySelector("#semester").innerText = t("{name} 개설 강좌 {count}개 · 수강신청시스템 시간표 조회 기준", {
+    name: semesterName(shown),
+    count: shown.count,
+  });
 }
 
 // 내 시간표 불러오기 (로그인했으면 서버에서)
@@ -442,7 +458,7 @@ function startMyView() {
 // 친구 시간표 보기: 검색·삭제 없이 친구가 담은 과목만 보여 준다
 function startFriendView() {
   document.querySelector("#search-area").style.display = "none";
-  document.querySelector("#list-title").innerText = "듣는 과목";
+  document.querySelector("#list-title").innerText = t("듣는 과목");
   const info = document.querySelector("#save-info");
 
   // 볼 수 없을 때: 빈 시간표 대신 안내만
@@ -482,9 +498,9 @@ function startFriendView() {
           return cannotView(friend.data.error || "친구 시간표를 불러오지 못했습니다.", { text: "친구 목록으로 →", href: "friends.html" });
         }
         const name = displayName(friend.data.friend);
-        document.querySelector("#page-title").innerText = `${name}님의 시간표`;
-        document.title = `${name}님의 시간표 | 과기대 캠퍼스 가이드`;
-        info.innerText = "친구의 시간표는 볼 수만 있어요. ";
+        document.querySelector("#page-title").innerText = t("{name}님의 시간표", { name: name });
+        document.title = `${t("{name}님의 시간표", { name: name })} | ${t("과기대 캠퍼스 가이드")}`;
+        info.innerText = t("친구의 시간표는 볼 수만 있어요. ");
         const back = make("a", "", "친구 목록으로 →");
         back.href = "friends.html";
         info.appendChild(back);
@@ -510,9 +526,9 @@ function showSaveInfo() {
     const info = document.querySelector("#save-info");
     info.innerHTML = "";
     if (me.user) {
-      info.innerText = `${me.user.username} 계정에 저장됩니다. 다른 기기에서 로그인해도 같은 시간표가 보입니다.`;
+      info.innerText = t("{name} 계정에 저장됩니다. 다른 기기에서 로그인해도 같은 시간표가 보입니다.", { name: me.user.username });
     } else {
-      info.innerText = "지금은 이 브라우저에만 저장됩니다. ";
+      info.innerText = t("지금은 이 브라우저에만 저장됩니다. ");
       if (me.accounts) {
         const login = make("a", "", "로그인하면 어느 기기에서든 볼 수 있어요 →");
         login.href = `login.html?next=${encodeURIComponent(`timetable.html?semester=${semester}`)}`;

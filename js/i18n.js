@@ -42,7 +42,14 @@ function t(text, vars) {
   let out = String(text);
   if (EN_MODE && Object.prototype.hasOwnProperty.call(EN, out)) out = EN[out];
   if (vars) out = out.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m));
+  if (EN_MODE && vars) out = singular(out);
   return out;
+}
+
+// 영어에서 숫자가 1이면 단수형으로 (1 friends → 1 friend)
+const SINGULAR = { friends: "friend", places: "place", reviews: "review", courses: "course", credits: "credit", stars: "star" };
+function singular(text) {
+  return text.replace(/(^|[^\d.])1 (friends|places|reviews|courses|credits|stars)\b/g, (m, pre, word) => pre + "1 " + SINGULAR[word]);
 }
 
 // 앞뒤 공백은 두고 가운데 글자만 사전에서 찾기

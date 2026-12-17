@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T09:27:10.480Z",
+  "updatedAt": "2026-12-17T01:41:08.459Z",
   "week": [
     "2026-12-14",
     "2026-12-15",
@@ -274,8 +274,7 @@
             }
           ]
         }
-      },
-      "lastError": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+      }
     },
     {
       "id": "dorm-sunglim",
@@ -593,8 +592,7 @@
             }
           ]
         }
-      },
-      "lastError": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+      }
     },
     {
       "id": "dorm-surim",
@@ -875,8 +873,7 @@
             }
           ]
         }
-      },
-      "lastError": "fetch failed (UND_ERR_CONNECT_TIMEOUT)"
+      }
     },
     {
       "id": "st-table",
